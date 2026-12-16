@@ -1,0 +1,919 @@
+{
+ "counts": {
+  "insured": {
+   "v": "2,105",
+   "file": "RESULTS_13_build.txt",
+   "quote": "ZIPs with insured value: 2,105 | scored: 1,765 | can't score: 340"
+  },
+  "scored": {
+   "v": "1,765",
+   "file": "RESULTS_13_build.txt",
+   "quote": "ZIPs with insured value: 2,105 | scored: 1,765 | can't score: 340"
+  },
+  "cantScore": {
+   "v": "340",
+   "file": "RESULTS_13_build.txt",
+   "quote": "ZIPs with insured value: 2,105 | scored: 1,765 | can't score: 340"
+  }
+ },
+ "cantScoreValue": {
+  "v": "0.02%",
+  "file": "RESULTS_13_build.txt",
+  "quote": "Share of insured value that can't be scored: 0.02%"
+ },
+ "ranking": [
+  {
+   "period": "2021 to 2023",
+   "rows": [
+    {
+     "name": "FEMA wildfire loss rate (used in v2)",
+     "gini": {
+      "v": "0.73",
+      "file": "RESULTS.txt",
+      "quote": "FEMA loss rate (Dec 2025)          Gini=0.73 [0.58,0.81]  losses in riskiest 10% of insured value=69%"
+     },
+     "low": {
+      "v": "0.58",
+      "file": "RESULTS.txt",
+      "quote": "FEMA loss rate (Dec 2025)          Gini=0.73 [0.58,0.81]  losses in riskiest 10% of insured value=69%"
+     },
+     "high": {
+      "v": "0.81",
+      "file": "RESULTS.txt",
+      "quote": "FEMA loss rate (Dec 2025)          Gini=0.73 [0.58,0.81]  losses in riskiest 10% of insured value=69%"
+     }
+    },
+    {
+     "name": "Insurers' average fire score, 2020",
+     "gini": {
+      "v": "0.69",
+      "file": "RESULTS.txt",
+      "quote": "insurer avg fire score 2020        Gini=0.69 [0.52,0.78]  losses in riskiest 10% of insured value=76%"
+     },
+     "low": {
+      "v": "0.52",
+      "file": "RESULTS.txt",
+      "quote": "insurer avg fire score 2020        Gini=0.69 [0.52,0.78]  losses in riskiest 10% of insured value=76%"
+     },
+     "high": {
+      "v": "0.78",
+      "file": "RESULTS.txt",
+      "quote": "insurer avg fire score 2020        Gini=0.69 [0.52,0.78]  losses in riskiest 10% of insured value=76%"
+     }
+    },
+    {
+     "name": "Premium per dollar insured, 2018 to 2020",
+     "gini": {
+      "v": "0.83",
+      "file": "RESULTS.txt",
+      "quote": "premium rate 2018-2020             Gini=0.83 [0.73,0.89]  losses in riskiest 10% of insured value=83%"
+     },
+     "low": {
+      "v": "0.73",
+      "file": "RESULTS.txt",
+      "quote": "premium rate 2018-2020             Gini=0.83 [0.73,0.89]  losses in riskiest 10% of insured value=83%"
+     },
+     "high": {
+      "v": "0.89",
+      "file": "RESULTS.txt",
+      "quote": "premium rate 2018-2020             Gini=0.83 [0.73,0.89]  losses in riskiest 10% of insured value=83%"
+     }
+    },
+    {
+     "name": "Where losses happened in 2018 to 2020",
+     "gini": {
+      "v": "-0.44",
+      "file": "RESULTS.txt",
+      "quote": "past cat losses 2018-2020          Gini=-0.44 [-0.59,-0.23]  losses in riskiest 10% of insured value=8%"
+     },
+     "low": {
+      "v": "-0.59",
+      "file": "RESULTS.txt",
+      "quote": "past cat losses 2018-2020          Gini=-0.44 [-0.59,-0.23]  losses in riskiest 10% of insured value=8%"
+     },
+     "high": {
+      "v": "-0.23",
+      "file": "RESULTS.txt",
+      "quote": "past cat losses 2018-2020          Gini=-0.44 [-0.59,-0.23]  losses in riskiest 10% of insured value=8%"
+     }
+    }
+   ]
+  },
+  {
+   "period": "2019 to 2023",
+   "rows": [
+    {
+     "name": "FEMA wildfire loss rate (used in v2)",
+     "gini": {
+      "v": "0.56",
+      "file": "RESULTS.txt",
+      "quote": "FEMA loss rate (Dec 2025)          Gini=0.56 [0.47,0.65]  losses in riskiest 10% of insured value=36%"
+     },
+     "low": {
+      "v": "0.47",
+      "file": "RESULTS.txt",
+      "quote": "FEMA loss rate (Dec 2025)          Gini=0.56 [0.47,0.65]  losses in riskiest 10% of insured value=36%"
+     },
+     "high": {
+      "v": "0.65",
+      "file": "RESULTS.txt",
+      "quote": "FEMA loss rate (Dec 2025)          Gini=0.56 [0.47,0.65]  losses in riskiest 10% of insured value=36%"
+     }
+    },
+    {
+     "name": "Insurers' average fire score, 2018",
+     "gini": {
+      "v": "0.59",
+      "file": "RESULTS.txt",
+      "quote": "insurer avg fire score 2018        Gini=0.59 [0.48,0.68]  losses in riskiest 10% of insured value=40%"
+     },
+     "low": {
+      "v": "0.48",
+      "file": "RESULTS.txt",
+      "quote": "insurer avg fire score 2018        Gini=0.59 [0.48,0.68]  losses in riskiest 10% of insured value=40%"
+     },
+     "high": {
+      "v": "0.68",
+      "file": "RESULTS.txt",
+      "quote": "insurer avg fire score 2018        Gini=0.59 [0.48,0.68]  losses in riskiest 10% of insured value=40%"
+     }
+    }
+   ]
+  }
+ ],
+ "bands": [
+  {
+   "period": "2018 to 2023",
+   "rates": [
+    {
+     "v": "0.009",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+    },
+    {
+     "v": "0.039",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+    },
+    {
+     "v": "0.670",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+    },
+    {
+     "v": "0.784",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+    },
+    {
+     "v": "1.009",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+    }
+   ]
+  },
+  {
+   "period": "2021 to 2023",
+   "rates": [
+    {
+     "v": "0.005",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2021 to 2023, bands 1 to 5: $0.005 $0.012 $0.021 $0.060 $1.078"
+    },
+    {
+     "v": "0.012",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2021 to 2023, bands 1 to 5: $0.005 $0.012 $0.021 $0.060 $1.078"
+    },
+    {
+     "v": "0.021",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2021 to 2023, bands 1 to 5: $0.005 $0.012 $0.021 $0.060 $1.078"
+    },
+    {
+     "v": "0.060",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2021 to 2023, bands 1 to 5: $0.005 $0.012 $0.021 $0.060 $1.078"
+    },
+    {
+     "v": "1.078",
+     "file": "RESULTS_13_build.txt",
+     "quote": "Loss per $1,000 insured, 2021 to 2023, bands 1 to 5: $0.005 $0.012 $0.021 $0.060 $1.078"
+    }
+   ]
+  }
+ ],
+ "leaveOneOut": {
+  "broken": {
+   "v": "2",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Leave-one-out test: order breaks for 2 of 10 ZIPs (90265, 95954)"
+  },
+  "tested": {
+   "v": "10",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Leave-one-out test: order breaks for 2 of 10 ZIPs (90265, 95954)"
+  },
+  "zipA": {
+   "v": "90265",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Leave-one-out test: order breaks for 2 of 10 ZIPs (90265, 95954)"
+  },
+  "zipB": {
+   "v": "95954",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Leave-one-out test: order breaks for 2 of 10 ZIPs (90265, 95954)"
+  },
+  "rows": [
+   {
+    "zip": "90265",
+    "rates": [
+     {
+      "v": "0.009",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 90265 (Los Angeles): $0.009 $0.039 $0.670 $0.472 $1.009 | order breaks"
+     },
+     {
+      "v": "0.039",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 90265 (Los Angeles): $0.009 $0.039 $0.670 $0.472 $1.009 | order breaks"
+     },
+     {
+      "v": "0.670",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 90265 (Los Angeles): $0.009 $0.039 $0.670 $0.472 $1.009 | order breaks"
+     },
+     {
+      "v": "0.472",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 90265 (Los Angeles): $0.009 $0.039 $0.670 $0.472 $1.009 | order breaks"
+     },
+     {
+      "v": "1.009",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 90265 (Los Angeles): $0.009 $0.039 $0.670 $0.472 $1.009 | order breaks"
+     }
+    ]
+   },
+   {
+    "zip": "95954",
+    "rates": [
+     {
+      "v": "0.009",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+     },
+     {
+      "v": "0.039",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+     },
+     {
+      "v": "0.670",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+     },
+     {
+      "v": "0.631",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+     },
+     {
+      "v": "1.009",
+      "file": "RESULTS_13_build.txt",
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+     }
+    ]
+   }
+  ]
+ },
+ "paradise": {
+  "band": {
+   "v": "3",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Paradise (95969) band: 3 | share of all catastrophe loss: 37%"
+  },
+  "share": {
+   "v": "37%",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Paradise (95969) band: 3 | share of all catastrophe loss: 37%"
+  }
+ },
+ "share2018": {
+  "v": "68%",
+  "file": "RESULTS_13_build.txt",
+  "quote": "Share of catastrophe loss from 2018: 68%"
+ },
+ "actions": [
+  {
+   "action": "Refer",
+   "zips": {
+    "v": "442",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Refer: 442 ZIPs, 21% of ZIPs, 12% of insured value, 33% of catastrophe loss"
+   },
+   "zipShare": {
+    "v": "21%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Refer: 442 ZIPs, 21% of ZIPs, 12% of insured value, 33% of catastrophe loss"
+   },
+   "valueShare": {
+    "v": "12%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Refer: 442 ZIPs, 21% of ZIPs, 12% of insured value, 33% of catastrophe loss"
+   },
+   "lossShare": {
+    "v": "33%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Refer: 442 ZIPs, 21% of ZIPs, 12% of insured value, 33% of catastrophe loss"
+   }
+  },
+  {
+   "action": "Check",
+   "zips": {
+    "v": "441",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Check: 441 ZIPs, 21% of ZIPs, 28% of insured value, 62% of catastrophe loss"
+   },
+   "zipShare": {
+    "v": "21%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Check: 441 ZIPs, 21% of ZIPs, 28% of insured value, 62% of catastrophe loss"
+   },
+   "valueShare": {
+    "v": "28%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Check: 441 ZIPs, 21% of ZIPs, 28% of insured value, 62% of catastrophe loss"
+   },
+   "lossShare": {
+    "v": "62%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Check: 441 ZIPs, 21% of ZIPs, 28% of insured value, 62% of catastrophe loss"
+   }
+  },
+  {
+   "action": "Standard",
+   "zips": {
+    "v": "882",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Standard: 882 ZIPs, 42% of ZIPs, 60% of insured value, 5% of catastrophe loss"
+   },
+   "zipShare": {
+    "v": "42%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Standard: 882 ZIPs, 42% of ZIPs, 60% of insured value, 5% of catastrophe loss"
+   },
+   "valueShare": {
+    "v": "60%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Standard: 882 ZIPs, 42% of ZIPs, 60% of insured value, 5% of catastrophe loss"
+   },
+   "lossShare": {
+    "v": "5%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Standard: 882 ZIPs, 42% of ZIPs, 60% of insured value, 5% of catastrophe loss"
+   }
+  },
+  {
+   "action": "Can't score, refer",
+   "zips": {
+    "v": "340",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Can't score, refer: 340 ZIPs, 16% of ZIPs, 0% of insured value, 0% of catastrophe loss"
+   },
+   "zipShare": {
+    "v": "16%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Can't score, refer: 340 ZIPs, 16% of ZIPs, 0% of insured value, 0% of catastrophe loss"
+   },
+   "valueShare": {
+    "v": "0%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Can't score, refer: 340 ZIPs, 16% of ZIPs, 0% of insured value, 0% of catastrophe loss"
+   },
+   "lossShare": {
+    "v": "0%",
+    "file": "RESULTS_13_build.txt",
+    "quote": "Action Can't score, refer: 340 ZIPs, 16% of ZIPs, 0% of insured value, 0% of catastrophe loss"
+   }
+  }
+ ],
+ "closerLook": {
+  "zipShare": {
+   "v": "58%",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Any closer look: 58% of ZIPs, 40% of insured value, 95% of catastrophe loss"
+  },
+  "valueShare": {
+   "v": "40%",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Any closer look: 58% of ZIPs, 40% of insured value, 95% of catastrophe loss"
+  },
+  "lossShare": {
+   "v": "95%",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Any closer look: 58% of ZIPs, 40% of insured value, 95% of catastrophe loss"
+  }
+ },
+ "replay": {
+  "passEarly": {
+   "v": "70%",
+   "file": "REPLAY_PROTOCOL.md",
+   "quote": "| Home-destroying fires flagged 6+ hours before peak growth | 70% or more | 27% (39% with a 4-hour delay) |"
+  },
+  "passFalse": {
+   "v": "50%",
+   "file": "REPLAY_PROTOCOL.md",
+   "quote": "| Flagged fires that destroyed no homes | Under 50% | 51% |"
+  },
+  "early": {
+   "v": "27%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "fast growth                         4km 7h | fires flagged 6h+ before peak  27%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)"
+  },
+  "ever": {
+   "v": "79%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "fast growth                         4km 7h | fires flagged 6h+ before peak  27%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)"
+  },
+  "noHomes": {
+   "v": "51%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "fast growth                         4km 7h | fires flagged 6h+ before peak  27%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)"
+  },
+  "warned": {
+   "v": "14%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "fast growth                         4km 7h | fires flagged 6h+ before peak  27%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)"
+  },
+  "possibly": {
+   "v": "27%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "fast growth                         4km 7h | fires flagged 6h+ before peak  27%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)"
+  },
+  "early4h": {
+   "v": "39%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "fast growth                         4km 4h | fires flagged 6h+ before peak  39%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)"
+  },
+  "inFirst": {
+   "v": "52%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "Homes already inside the fire's FIRST satellite record: 52%"
+  },
+  "homes": {
+   "v": "24393",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "Homes destroyed 2018-2021: 24393 | matched to a satellite perimeter: 23798 (98%) | fires: 71 of 411 in the archive"
+  },
+  "fires": {
+   "v": "71",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "Homes destroyed 2018-2021: 24393 | matched to a satellite perimeter: 23798 (98%) | fires: 71 of 411 in the archive"
+  }
+ },
+ "house": {
+  "all": {
+   "v": "0.901",
+   "file": "RESULTS.txt",
+   "quote": "all records boosted trees train 33071 0.282 test 21311 actual 0.537 predicted 0.452 AUC 0.901 Brier 0.122 | by fire {'Eaton': (11854, 0.907), 'Palisades': (9457, 0.902)}"
+  },
+  "completeLow": {
+   "v": "0.659",
+   "file": "RESULTS.txt",
+   "quote": "complete records boosted trees train 18974 0.173 test 11483 actual 0.198 predicted 0.138 AUC 0.659 Brier 0.157 | by fire {'Eaton': (6729, 0.673), 'Palisades': (4754, 0.676)}"
+  },
+  "completeHigh": {
+   "v": "0.69",
+   "file": "RESULTS.txt",
+   "quote": "complete records logistic train 18974 0.173 test 11483 actual 0.198 predicted 0.173 AUC 0.69 Brier 0.149 | by fire {'Eaton': (6729, 0.71), 'Palisades': (4754, 0.711)}"
+  },
+  "destroyedUnknown": {
+   "v": "0.801",
+   "file": "RESULTS.txt",
+   "quote": "destroyed with any unknown 0.8012237762237763 survived with any unknown 0.06706514030999898"
+  },
+  "survivedUnknown": {
+   "v": "0.067",
+   "file": "RESULTS.txt",
+   "quote": "destroyed with any unknown 0.8012237762237763 survived with any unknown 0.06706514030999898"
+  }
+ },
+ "satellite": [
+  {
+   "period": "2019 to 2023",
+   "rows": [
+    {
+     "name": "Satellite detections alone",
+     "gini": {
+      "v": "0.47",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.47 [0.33,0.59]  vs FEMA -0.09 [-0.30,+0.11]"
+     },
+     "low": {
+      "v": "0.33",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.47 [0.33,0.59]  vs FEMA -0.09 [-0.30,+0.11]"
+     },
+     "high": {
+      "v": "0.59",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.47 [0.33,0.59]  vs FEMA -0.09 [-0.30,+0.11]"
+     },
+     "gain": {
+      "v": "-0.09",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.47 [0.33,0.59]  vs FEMA -0.09 [-0.30,+0.11]"
+     },
+     "gainLow": {
+      "v": "-0.30",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.47 [0.33,0.59]  vs FEMA -0.09 [-0.30,+0.11]"
+     },
+     "gainHigh": {
+      "v": "+0.11",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.47 [0.33,0.59]  vs FEMA -0.09 [-0.30,+0.11]"
+     }
+    },
+    {
+     "name": "FEMA plus detections",
+     "gini": {
+      "v": "0.61",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.61 [0.55,0.67]  vs FEMA +0.05 [-0.06,+0.16]"
+     },
+     "low": {
+      "v": "0.55",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.61 [0.55,0.67]  vs FEMA +0.05 [-0.06,+0.16]"
+     },
+     "high": {
+      "v": "0.67",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.61 [0.55,0.67]  vs FEMA +0.05 [-0.06,+0.16]"
+     },
+     "gain": {
+      "v": "+0.05",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.61 [0.55,0.67]  vs FEMA +0.05 [-0.06,+0.16]"
+     },
+     "gainLow": {
+      "v": "-0.06",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.61 [0.55,0.67]  vs FEMA +0.05 [-0.06,+0.16]"
+     },
+     "gainHigh": {
+      "v": "+0.16",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.61 [0.55,0.67]  vs FEMA +0.05 [-0.06,+0.16]"
+     }
+    },
+    {
+     "name": "FEMA plus nearby fast fires",
+     "gini": {
+      "v": "0.64",
+      "file": "RESULTS_09_growth_burns.txt",
+      "quote": "FEMA + count of fast fires nearby      Gini=0.64  vs FEMA +0.085 [-0.023,+0.176]"
+     },
+     "gain": {
+      "v": "+0.085",
+      "file": "RESULTS_09_growth_burns.txt",
+      "quote": "FEMA + count of fast fires nearby      Gini=0.64  vs FEMA +0.085 [-0.023,+0.176]"
+     },
+     "gainLow": {
+      "v": "-0.023",
+      "file": "RESULTS_09_growth_burns.txt",
+      "quote": "FEMA + count of fast fires nearby      Gini=0.64  vs FEMA +0.085 [-0.023,+0.176]"
+     },
+     "gainHigh": {
+      "v": "+0.176",
+      "file": "RESULTS_09_growth_burns.txt",
+      "quote": "FEMA + count of fast fires nearby      Gini=0.64  vs FEMA +0.085 [-0.023,+0.176]"
+     }
+    }
+   ]
+  },
+  {
+   "period": "2021 to 2023",
+   "rows": [
+    {
+     "name": "Satellite detections alone",
+     "gini": {
+      "v": "0.29",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.29 [0.20,0.38]  vs FEMA -0.44 [-0.56,-0.22]"
+     },
+     "low": {
+      "v": "0.20",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.29 [0.20,0.38]  vs FEMA -0.44 [-0.56,-0.22]"
+     },
+     "high": {
+      "v": "0.38",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.29 [0.20,0.38]  vs FEMA -0.44 [-0.56,-0.22]"
+     },
+     "gain": {
+      "v": "-0.44",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.29 [0.20,0.38]  vs FEMA -0.44 [-0.56,-0.22]"
+     },
+     "gainLow": {
+      "v": "-0.56",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.29 [0.20,0.38]  vs FEMA -0.44 [-0.56,-0.22]"
+     },
+     "gainHigh": {
+      "v": "-0.22",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "detections per km2 in ZIP                      Gini=0.29 [0.20,0.38]  vs FEMA -0.44 [-0.56,-0.22]"
+     }
+    },
+    {
+     "name": "FEMA plus detections",
+     "gini": {
+      "v": "0.64",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.64 [0.51,0.72]  vs FEMA -0.09 [-0.13,-0.02]"
+     },
+     "low": {
+      "v": "0.51",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.64 [0.51,0.72]  vs FEMA -0.09 [-0.13,-0.02]"
+     },
+     "high": {
+      "v": "0.72",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.64 [0.51,0.72]  vs FEMA -0.09 [-0.13,-0.02]"
+     },
+     "gain": {
+      "v": "-0.09",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.64 [0.51,0.72]  vs FEMA -0.09 [-0.13,-0.02]"
+     },
+     "gainLow": {
+      "v": "-0.13",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.64 [0.51,0.72]  vs FEMA -0.09 [-0.13,-0.02]"
+     },
+     "gainHigh": {
+      "v": "-0.02",
+      "file": "RESULTS_08_satellite.txt",
+      "quote": "FEMA + detections per km2 in ZIP               Gini=0.64 [0.51,0.72]  vs FEMA -0.09 [-0.13,-0.02]"
+     }
+    },
+    {
+     "name": "FEMA plus nearby fast fires",
+     "gini": {
+      "v": "0.54",
+      "file": "RESULTS_09_growth_burns.txt",
+      "quote": "FEMA + count of fast fires nearby      Gini=0.54  vs FEMA -0.185 [-0.284,-0.067]"
+     },
+     "gain": {
+      "v": "-0.185",
+      "file": "RESULTS_09_growth_burns.txt",
+      "quote": "FEMA + count of fast fires nearby      Gini=0.54  vs FEMA -0.185 [-0.284,-0.067]"
+     },
+     "gainLow": {
+      "v": "-0.284",
+      "file": "RESULTS_09_growth_burns.txt",
+      "quote": "FEMA + count of fast fires nearby      Gini=0.54  vs FEMA -0.185 [-0.284,-0.067]"
+     },
+     "gainHigh": {
+      "v": "-0.067",
+      "file": "RESULTS_09_growth_burns.txt",
+      "quote": "FEMA + count of fast fires nearby      Gini=0.54  vs FEMA -0.185 [-0.284,-0.067]"
+     }
+    }
+   ]
+  }
+ ],
+ "v1": {
+  "raw": {
+   "v": "205,057",
+   "file": "RESULTS_14_v1_count.txt",
+   "quote": "Raw files: 205,057 detections"
+  },
+  "shown": {
+   "v": "283,567",
+   "file": "RESULTS_14_v1_count.txt",
+   "quote": "v1 app: 283,567 detections"
+  },
+  "doubled": {
+   "v": "5",
+   "file": "RESULTS_14_v1_count.txt",
+   "quote": "Years counted twice: 5 of 11"
+  },
+  "years": {
+   "v": "11",
+   "file": "RESULTS_14_v1_count.txt",
+   "quote": "Years counted twice: 5 of 11"
+  },
+  "over": {
+   "v": "38%",
+   "file": "RESULTS_14_v1_count.txt",
+   "quote": "Overstatement: 38%"
+  },
+  "rows": [
+   {
+    "year": "2014",
+    "raw": {
+     "v": "9,158",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2014     9,158   9,158  1.0"
+    },
+    "shown": {
+     "v": "9,158",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2014     9,158   9,158  1.0"
+    },
+    "ratio": {
+     "v": "1.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2014     9,158   9,158  1.0"
+    }
+   },
+   {
+    "year": "2015",
+    "raw": {
+     "v": "11,948",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2015    11,948  11,948  1.0"
+    },
+    "shown": {
+     "v": "11,948",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2015    11,948  11,948  1.0"
+    },
+    "ratio": {
+     "v": "1.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2015    11,948  11,948  1.0"
+    }
+   },
+   {
+    "year": "2016",
+    "raw": {
+     "v": "9,873",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2016     9,873   9,873  1.0"
+    },
+    "shown": {
+     "v": "9,873",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2016     9,873   9,873  1.0"
+    },
+    "ratio": {
+     "v": "1.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2016     9,873   9,873  1.0"
+    }
+   },
+   {
+    "year": "2017",
+    "raw": {
+     "v": "20,369",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2017    20,369  20,369  1.0"
+    },
+    "shown": {
+     "v": "20,369",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2017    20,369  20,369  1.0"
+    },
+    "ratio": {
+     "v": "1.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2017    20,369  20,369  1.0"
+    }
+   },
+   {
+    "year": "2018",
+    "raw": {
+     "v": "24,472",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2018    24,472  24,472  1.0"
+    },
+    "shown": {
+     "v": "24,472",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2018    24,472  24,472  1.0"
+    },
+    "ratio": {
+     "v": "1.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2018    24,472  24,472  1.0"
+    }
+   },
+   {
+    "year": "2019",
+    "raw": {
+     "v": "5,918",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2019     5,918  11,836  2.0"
+    },
+    "shown": {
+     "v": "11,836",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2019     5,918  11,836  2.0"
+    },
+    "ratio": {
+     "v": "2.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2019     5,918  11,836  2.0"
+    }
+   },
+   {
+    "year": "2020",
+    "raw": {
+     "v": "50,727",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2020    50,727  50,727  1.0"
+    },
+    "shown": {
+     "v": "50,727",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2020    50,727  50,727  1.0"
+    },
+    "ratio": {
+     "v": "1.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2020    50,727  50,727  1.0"
+    }
+   },
+   {
+    "year": "2021",
+    "raw": {
+     "v": "45,931",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2021    45,931  91,862  2.0"
+    },
+    "shown": {
+     "v": "91,862",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2021    45,931  91,862  2.0"
+    },
+    "ratio": {
+     "v": "2.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2021    45,931  91,862  2.0"
+    }
+   },
+   {
+    "year": "2022",
+    "raw": {
+     "v": "7,344",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2022     7,344  14,688  2.0"
+    },
+    "shown": {
+     "v": "14,688",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2022     7,344  14,688  2.0"
+    },
+    "ratio": {
+     "v": "2.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2022     7,344  14,688  2.0"
+    }
+   },
+   {
+    "year": "2023",
+    "raw": {
+     "v": "7,652",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2023     7,652  15,304  2.0"
+    },
+    "shown": {
+     "v": "15,304",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2023     7,652  15,304  2.0"
+    },
+    "ratio": {
+     "v": "2.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2023     7,652  15,304  2.0"
+    }
+   },
+   {
+    "year": "2024",
+    "raw": {
+     "v": "11,665",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2024    11,665  23,330  2.0"
+    },
+    "shown": {
+     "v": "23,330",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2024    11,665  23,330  2.0"
+    },
+    "ratio": {
+     "v": "2.0",
+     "file": "RESULTS_14_v1_count.txt",
+     "quote": "2024    11,665  23,330  2.0"
+    }
+   }
+  ]
+ }
+}

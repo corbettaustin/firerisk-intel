@@ -1,0 +1,38 @@
+Homes destroyed 2018-2021: 24393 | matched to a satellite perimeter: 23798 (98%) | fires: 71 of 411 in the archive
+Homes already inside the fire's FIRST satellite record: 52%
+
+PRIMARY RULE
+fast growth                         4km 7h | fires flagged 6h+ before peak  27%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)
+               name        first_record          first_flag                peak   homes  warned  possible  in_first_record
+               Camp 2018-11-08 13:30:00 2018-11-08 13:30:00 2018-11-08 13:30:00 13963.0    0.01      0.16             0.84
+      North Complex 2020-08-18 01:30:00 2020-08-20 01:30:00 2020-09-09 01:30:00  1521.0    0.00      0.06             0.00
+            Woolsey 2018-11-09 01:30:00 2018-11-09 01:30:00 2018-11-09 13:30:00  1173.0    0.14      0.42             0.05
+               Carr 2018-07-20 13:30:00 2018-07-26 01:30:00 2018-09-06 01:30:00  1083.0    0.46      0.46             0.00
+             Caldor 2021-08-15 01:30:00 2021-08-17 01:30:00 2021-08-17 13:30:00   784.0    0.31      0.41             0.00
+CZU Lightning Cmplx 2020-08-16 13:30:00 2020-08-19 01:30:00 2020-08-19 01:30:00   782.0    0.28      0.32             0.00
+              Dixie 2021-07-14 01:30:00 2021-07-15 13:30:00 2021-08-05 01:30:00   671.0    0.98      0.98             0.00
+              Glass 2020-09-27 13:30:00 2020-09-28 01:30:00 2020-09-28 01:30:00   645.0    0.01      0.09             0.03
+LNU Lightning Cmplx 2020-08-18 01:30:00 2020-08-19 01:30:00 2020-08-19 13:30:00   538.0    0.15      0.44             0.00
+              Creek 2020-09-05 01:30:00 2020-09-05 13:30:00 2020-09-06 01:30:00   507.0    0.86      0.89             0.00
+             Slater 2020-09-08 13:30:00 2020-09-08 13:30:00 2020-09-09 01:30:00   208.0    0.00      0.01             0.99
+        SQF Complex 2020-08-20 13:30:00 2020-08-23 01:30:00 2020-09-14 01:30:00   173.0    1.00      1.00             0.00
+            Kincade 2019-10-24 01:30:00 2019-10-24 01:30:00 2019-10-27 13:30:00   156.0    0.79      0.83             0.13
+LNU Lightning Cmplx 2020-08-18 01:30:00 2020-08-19 01:30:00 2020-08-20 01:30:00   156.0    0.55      0.67             0.00
+CZU Lightning Cmplx 2020-08-16 13:30:00 2020-08-19 01:30:00 2020-08-19 01:30:00   146.0    0.00      0.08             0.00
+Without the Camp Fire: homes warned 33%, possibly 41% (of 9835)
+Average across 71 fires, each counted once: warned 27%, possibly 36%
+fast growth                         4km 4h | fires flagged 6h+ before peak  39%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)
+
+SENSITIVITY (not used for the verdict)
+half threshold                      4km 7h | fires flagged 6h+ before peak  45%, ever  89% | flagged fires with no homes lost  68% (199) | homes warned  20%, possibly  35% | ZIP flags with no loss  75% (752)
+half threshold                     10km 7h | fires flagged 6h+ before peak  45%, ever  89% | flagged fires with no homes lost  68% (199) | homes warned  27%, possibly  45% | ZIP flags with no loss  86% (1316)
+quarter threshold                   4km 7h | fires flagged 6h+ before peak  48%, ever  99% | flagged fires with no homes lost  78% (324) | homes warned  21%, possibly  35% | ZIP flags with no loss  80% (979)
+quarter threshold                  10km 7h | fires flagged 6h+ before peak  48%, ever  99% | flagged fires with no homes lost  78% (324) | homes warned  28%, possibly  46% | ZIP flags with no loss  89% (1774)
+any tracked fire                    4km 7h | fires flagged 6h+ before peak  55%, ever 100% | flagged fires with no homes lost  83% (411) | homes warned  24%, possibly  36% | ZIP flags with no loss  83% (1127)
+any tracked fire                   10km 7h | fires flagged 6h+ before peak  55%, ever 100% | flagged fires with no homes lost  83% (411) | homes warned  32%, possibly  47% | ZIP flags with no loss  90% (2066)
+fast growth                        10km 7h | fires flagged 6h+ before peak  27%, ever  79% | flagged fires with no homes lost  51% (115) | homes warned  21%, possibly  35% | ZIP flags with no loss  81% (961)
+any tracked fire                   10km 4h | fires flagged 6h+ before peak  76%, ever 100% | flagged fires with no homes lost  83% (411) | homes warned  32%, possibly  47% | ZIP flags with no loss  90% (2066)
+
+##### FIRST RUN, before the two data corrections
+PRIMARY RULE
+fast growth                         4km 7h | fires flagged 6h+ before peak  30%, ever  79% | flagged fires with no homes lost  51% (114) | homes warned  14%, possibly  27% | ZIP flags with no loss  69% (575)

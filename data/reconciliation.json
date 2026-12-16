@@ -1,0 +1,175 @@
+{
+ "published": {
+  "2018": {
+   "premium": 8334249009,
+   "exposure": 11375891,
+   "nonCatCovAFireLoss": 840476893,
+   "nonCatCovASmokeLoss": 13528402,
+   "nonCatCovCFireLoss": 265128550,
+   "nonCatCovCSmokeLoss": 7224334,
+   "catCovAFireLoss": 5694337338,
+   "catCovASmokeLoss": 94564263,
+   "catCovCFireLoss": 2158580190,
+   "catCovCSmokeLoss": 33131717
+  },
+  "2019": {
+   "premium": 9044982611,
+   "exposure": 11839399,
+   "nonCatCovAFireLoss": 817839663,
+   "nonCatCovASmokeLoss": 17492788,
+   "nonCatCovCFireLoss": 256395841,
+   "nonCatCovCSmokeLoss": 8435462,
+   "catCovAFireLoss": 200539745,
+   "catCovASmokeLoss": 41145204,
+   "catCovCFireLoss": 76361573,
+   "catCovCSmokeLoss": 10389284
+  },
+  "2020": {
+   "premium": 10318255470,
+   "exposure": 12037936,
+   "nonCatCovAFireLoss": 1025107995,
+   "nonCatCovASmokeLoss": 41246473,
+   "nonCatCovCFireLoss": 313994380,
+   "nonCatCovCSmokeLoss": 12476139,
+   "catCovAFireLoss": 1777792428,
+   "catCovASmokeLoss": 104439383,
+   "catCovCFireLoss": 585844121,
+   "catCovCSmokeLoss": 21730662
+  },
+  "2021": {
+   "premium": 11410952105,
+   "exposure": 12222318,
+   "nonCatCovAFireLoss": 1060419192,
+   "nonCatCovASmokeLoss": 26065117,
+   "nonCatCovCFireLoss": 334808639,
+   "nonCatCovCSmokeLoss": 8333347,
+   "catCovAFireLoss": 470255992,
+   "catCovASmokeLoss": 51577674,
+   "catCovCFireLoss": 150030238,
+   "catCovCSmokeLoss": 4879260
+  },
+  "2022": {
+   "premium": 12804226026,
+   "exposure": 12463909,
+   "nonCatCovAFireLoss": 1323182357,
+   "nonCatCovASmokeLoss": 45552764,
+   "nonCatCovCFireLoss": 387413757,
+   "nonCatCovCSmokeLoss": 11285388,
+   "catCovAFireLoss": 77738008,
+   "catCovASmokeLoss": 4143489,
+   "catCovCFireLoss": 23609402,
+   "catCovCSmokeLoss": 1378621
+  },
+  "2023": {
+   "premium": 14217212455,
+   "exposure": 12580970,
+   "nonCatCovAFireLoss": 1063549945,
+   "nonCatCovASmokeLoss": 23724823,
+   "nonCatCovCFireLoss": 322100422,
+   "nonCatCovCSmokeLoss": 10142045,
+   "catCovAFireLoss": 25427995,
+   "catCovASmokeLoss": 298028,
+   "catCovCFireLoss": 8963367,
+   "catCovCSmokeLoss": 260217
+  },
+  "Grand Total": {
+   "premium": 66129877676,
+   "exposure": 72520423,
+   "nonCatCovAFireLoss": 6130576045,
+   "nonCatCovASmokeLoss": 167610367,
+   "nonCatCovCFireLoss": 1879841589,
+   "nonCatCovCSmokeLoss": 57896715,
+   "catCovAFireLoss": 8246091506,
+   "catCovASmokeLoss": 296168041,
+   "catCovCFireLoss": 3003388891,
+   "catCovCSmokeLoss": 71769761
+  }
+ },
+ "loaded": {
+  "2018": {
+   "premium": 8334249009,
+   "exposure": 11375891,
+   "nonCatCovAFireLoss": 840476893,
+   "nonCatCovASmokeLoss": 13528402,
+   "nonCatCovCFireLoss": 265128550,
+   "nonCatCovCSmokeLoss": 7224334,
+   "catCovAFireLoss": 5694337338,
+   "catCovASmokeLoss": 94564263,
+   "catCovCFireLoss": 2158580190,
+   "catCovCSmokeLoss": 33131717
+  },
+  "2019": {
+   "premium": 9044982611,
+   "exposure": 11839399,
+   "nonCatCovAFireLoss": 817839663,
+   "nonCatCovASmokeLoss": 17492788,
+   "nonCatCovCFireLoss": 256395841,
+   "nonCatCovCSmokeLoss": 8435462,
+   "catCovAFireLoss": 200539745,
+   "catCovASmokeLoss": 41145204,
+   "catCovCFireLoss": 76361573,
+   "catCovCSmokeLoss": 10389284
+  },
+  "2020": {
+   "premium": 10318255470,
+   "exposure": 12037936,
+   "nonCatCovAFireLoss": 1025107995,
+   "nonCatCovASmokeLoss": 41246473,
+   "nonCatCovCFireLoss": 313994380,
+   "nonCatCovCSmokeLoss": 12476139,
+   "catCovAFireLoss": 1777792428,
+   "catCovASmokeLoss": 104439383,
+   "catCovCFireLoss": 585844121,
+   "catCovCSmokeLoss": 21730662
+  },
+  "2021": {
+   "premium": 11410952105,
+   "exposure": 12222318,
+   "nonCatCovAFireLoss": 1060419192,
+   "nonCatCovASmokeLoss": 26065117,
+   "nonCatCovCFireLoss": 334808639,
+   "nonCatCovCSmokeLoss": 8333347,
+   "catCovAFireLoss": 470255992,
+   "catCovASmokeLoss": 51577674,
+   "catCovCFireLoss": 150030238,
+   "catCovCSmokeLoss": 4879260
+  },
+  "2022": {
+   "premium": 12804226026,
+   "exposure": 12463909,
+   "nonCatCovAFireLoss": 1323182357,
+   "nonCatCovASmokeLoss": 45552764,
+   "nonCatCovCFireLoss": 387413757,
+   "nonCatCovCSmokeLoss": 11285388,
+   "catCovAFireLoss": 77738008,
+   "catCovASmokeLoss": 4143489,
+   "catCovCFireLoss": 23609402,
+   "catCovCSmokeLoss": 1378621
+  },
+  "2023": {
+   "premium": 14217212455,
+   "exposure": 12580970,
+   "nonCatCovAFireLoss": 1063549945,
+   "nonCatCovASmokeLoss": 23724823,
+   "nonCatCovCFireLoss": 322100422,
+   "nonCatCovCSmokeLoss": 10142045,
+   "catCovAFireLoss": 25427995,
+   "catCovASmokeLoss": 298028,
+   "catCovCFireLoss": 8963367,
+   "catCovCSmokeLoss": 260217
+  },
+  "Grand Total": {
+   "premium": 66129877676,
+   "exposure": 72520423,
+   "nonCatCovAFireLoss": 6130576045,
+   "nonCatCovASmokeLoss": 167610367,
+   "nonCatCovCFireLoss": 1879841589,
+   "nonCatCovCSmokeLoss": 57896715,
+   "catCovAFireLoss": 8246091506,
+   "catCovASmokeLoss": 296168041,
+   "catCovCFireLoss": 3003388891,
+   "catCovCSmokeLoss": 71769761
+  }
+ },
+ "records": 197290
+}

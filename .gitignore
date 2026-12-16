@@ -1,0 +1,10 @@
+node_modules/
+dist/
+raw/
+.env
+.env.*
+!.env.example
+.cache/
+__pycache__/
+.pytest_cache/
+*.log

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# The scores file is hashed, so git must never change its bytes.
+data/*.json -text
+data/*.sha256 -text
+*.png binary

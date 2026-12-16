@@ -1,0 +1,21 @@
+CA-box detections 209654 inside a ZIP 133396 ZIPs 1910
+
+Detections 2014-2018 -> insured losses 2019-2023: 1741 ZIPs
+  detections per km2 in ZIP                      Gini=0.47 [0.33,0.59]  vs FEMA -0.09 [-0.30,+0.11]
+  fire power per km2 in ZIP                      Gini=0.48 [0.35,0.58]  vs FEMA -0.08 [-0.27,+0.10]
+  detections per km2 within 10 km                Gini=0.45 [0.26,0.64]  vs FEMA -0.10 [-0.36,+0.12]
+  FEMA loss rate                                 Gini=0.56 [0.45,0.66]  vs FEMA +0.00 [+0.00,+0.00]
+  insurer avg fire score                         Gini=0.59 [0.48,0.68]  vs FEMA +0.03 [-0.04,+0.10]
+  FEMA + detections per km2 in ZIP               Gini=0.61 [0.55,0.67]  vs FEMA +0.05 [-0.06,+0.16]
+  FEMA + fire power per km2 in ZIP               Gini=0.61 [0.54,0.66]  vs FEMA +0.05 [-0.06,+0.15]
+  FEMA + detections per km2 within 10 km         Gini=0.59 [0.47,0.71]  vs FEMA +0.04 [-0.11,+0.17]
+
+Detections 2014-2020 -> insured losses 2021-2023: 1740 ZIPs
+  detections per km2 in ZIP                      Gini=0.29 [0.20,0.38]  vs FEMA -0.44 [-0.56,-0.22]
+  fire power per km2 in ZIP                      Gini=0.34 [0.24,0.45]  vs FEMA -0.39 [-0.52,-0.19]
+  detections per km2 within 10 km                Gini=0.37 [0.22,0.52]  vs FEMA -0.36 [-0.53,-0.16]
+  FEMA loss rate                                 Gini=0.73 [0.56,0.82]  vs FEMA +0.00 [+0.00,+0.00]
+  insurer avg fire score                         Gini=0.69 [0.51,0.78]  vs FEMA -0.04 [-0.08,-0.01]
+  FEMA + detections per km2 in ZIP               Gini=0.64 [0.51,0.72]  vs FEMA -0.09 [-0.13,-0.02]
+  FEMA + fire power per km2 in ZIP               Gini=0.63 [0.50,0.71]  vs FEMA -0.10 [-0.16,-0.02]
+  FEMA + detections per km2 within 10 km         Gini=0.66 [0.51,0.75]  vs FEMA -0.07 [-0.12,-0.00]

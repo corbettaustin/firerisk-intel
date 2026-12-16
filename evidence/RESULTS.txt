@@ -1,0 +1,99 @@
+##### 03_damage_model_heldout_fires
+fires 349 base rate 0.48607803509133274
+only whether fields are blank/unknown      random 5-fold   n=77683 AUC=0.826 Brier=0.149 (base 0.250) | within-fire AUC median=0.861 over 38 fires
+only whether fields are blank/unknown      held-out fires  n=77683 AUC=0.679 Brier=0.194 (base 0.250) | within-fire AUC median=0.848 over 38 fires
+building features                          random 5-fold   n=77683 AUC=0.954 Brier=0.076 (base 0.250) | within-fire AUC median=0.920 over 38 fires
+building features                          held-out fires  n=77683 AUC=0.912 Brier=0.114 (base 0.250) | within-fire AUC median=0.908 over 38 fires
+building + year built                      random 5-fold   n=77683 AUC=0.956 Brier=0.075 (base 0.250) | within-fire AUC median=0.921 over 38 fires
+building + year built                      held-out fires  n=77683 AUC=0.912 Brier=0.115 (base 0.250) | within-fire AUC median=0.908 over 38 fires
+complete records 42288 0.34872777147181233 fires 311
+complete records only, + year built        random 5-fold   n=42288 AUC=0.913 Brier=0.102 (base 0.227) | within-fire AUC median=0.781 over 27 fires
+complete records only, + year built        held-out fires  n=42288 AUC=0.841 Brier=0.157 (base 0.227) | within-fire AUC median=0.754 over 27 fires
+location only (lat/lon)                    random 5-fold   n=77683 AUC=0.885 Brier=0.136 (base 0.250) | within-fire AUC median=0.657 over 38 fires
+location only (lat/lon)                    held-out fires  n=77683 AUC=0.652 Brier=0.289 (base 0.250) | within-fire AUC median=0.498 over 38 fires
+EXTERIORSIDING        Combustible  Ignition Resistant  Metal  Other  Stucco Brick Cement  Stucco/Brick/Cement  Unknown  Vinyl  Wood
+yr                                                                                                                                 
+2018            0.15         0.48                0.35   0.00   0.00                 0.00                 0.00     0.02   0.00  0.00
+2019            0.00         0.00                0.00   0.05   0.01                 0.00                 0.19     0.62   0.03  0.10
+2020            0.00         0.00                0.00   0.04   0.03                 0.23                 0.00     0.38   0.01  0.31
+2021            0.00         0.00                0.00   0.06   0.03                 0.11                 0.00     0.02   0.04  0.74
+2022            0.00         0.00                0.00   0.10   0.01                 0.28                 0.00     0.01   0.05  0.53
+2023            0.00         0.00                0.00   0.18   0.00                 0.17                 0.00     0.03   0.07  0.55
+2024            0.00         0.00                0.00   0.07   0.01                 0.40                 0.00     0.04   0.03  0.44
+2025            0.00         0.00                0.00   0.01   0.01                 0.80                 0.00     0.02   0.01  0.16
+
+##### 04_damage_model_la_2025
+all records logistic train 33071 0.282 test 21311 actual 0.537 predicted 0.472 AUC 0.897 Brier 0.125 | by fire {'Eaton': (11854, 0.903), 'Palisades': (9457, 0.9)}
+all records boosted trees train 33071 0.282 test 21311 actual 0.537 predicted 0.452 AUC 0.901 Brier 0.122 | by fire {'Eaton': (11854, 0.907), 'Palisades': (9457, 0.902)}
+complete records logistic train 18974 0.173 test 11483 actual 0.198 predicted 0.173 AUC 0.69 Brier 0.149 | by fire {'Eaton': (6729, 0.71), 'Palisades': (4754, 0.711)}
+complete records boosted trees train 18974 0.173 test 11483 actual 0.198 predicted 0.138 AUC 0.659 Brier 0.157 | by fire {'Eaton': (6729, 0.673), 'Palisades': (4754, 0.676)}
+destroyed with any unknown 0.8012237762237763 survived with any unknown 0.06706514030999898
+
+##### 05_zip_loss_ranking
+tracts matched 9104 of 9106
+2018 and 2020 score corr 0.9762242495747802 FEMA vs score20 0.7703139840238737
+
+TEST 2021-2023: 1740 ZIPs, loss $772M, top ZIP 19%, top 10 61%, cost per $1000 = 0.039
+  insurer avg fire score 2020        Gini=0.69 [0.52,0.78]  losses in riskiest 10% of insured value=76%
+  insurer share high/extreme 2020    Gini=0.69 [0.52,0.78]  losses in riskiest 10% of insured value=74%
+  FEMA loss rate (Dec 2025)          Gini=0.73 [0.58,0.81]  losses in riskiest 10% of insured value=69%
+  past cat losses 2018-2020          Gini=-0.44 [-0.59,-0.23]  losses in riskiest 10% of insured value=8%
+  premium rate 2018-2020             Gini=0.83 [0.73,0.89]  losses in riskiest 10% of insured value=83%
+
+TEST 2019-2023: 1741 ZIPs, loss $3,509M, top ZIP 8%, top 10 55%, cost per $1000 = 0.111
+  insurer avg fire score 2018        Gini=0.59 [0.48,0.68]  losses in riskiest 10% of insured value=40%
+  insurer share high/extreme 2018    Gini=0.58 [0.46,0.69]  losses in riskiest 10% of insured value=40%
+  FEMA loss rate (Dec 2025)          Gini=0.56 [0.47,0.65]  losses in riskiest 10% of insured value=36%
+                z           tiv        loss         prem  loss_per_1000  prem_per_1000  cat_loss_ratio
+band                                                                                                  
+(-0.01, 0.5]  853  1.805972e+13   322061327  27184512037          0.018          1.505           0.012
+(0.5, 1.0]    386  1.087857e+13  1915221900  16745862859          0.176          1.539           0.114
+(1.0, 1.5]    156  3.918279e+12  1241490834   6290202636          0.317          1.605           0.197
+(1.5, 2.0]    159  2.050420e+12   587139701   3467207369          0.286          1.691           0.169
+(2.0, 2.5]    145  1.146173e+12  5797272817   2517404745          5.058          2.196           2.303
+(2.5, 4.0]    186  8.001573e+11  1206904949   2105838961          1.508          2.632           0.573
+without Paradise {Interval(-0.01, 0.5, closed='right'): 0.018, Interval(0.5, 1.0, closed='right'): 0.176, Interval(1.0, 1.5, closed='right'): 0.317, Interval(1.5, 2.0, closed='right'): 0.286, Interval(2.0, 2.5, closed='right'): 1.555, Interval(2.5, 4.0, closed='right'): 1.508}
+FP by source/year                                 Earned Prem  Earned Exp
+Source           Calendar Year                         
+All Companies    18                29554980       56628
+                 19                29229748       62822
+                 20                33750173       63526
+                 21                51236478       85440
+                 22                58376139       92478
+                 23                72113263      103290
+Fire Risk Scores 20                   28858          16
+PPC Scores       18                   54102          35
+                 21                51236478       85440
+                 22                58376139       92478
+                 23                72113263      103290
+FEMA building EAL in matched ZIPs $M 1581.3344407706502 observed avg annual insured cat fire+smoke A+C $M 1844.7002403333336
+
+##### 06_burn_probability_vintage
+2018-2020 BurnProbability n 1000 nan 0 quantiles [ 1.   3.   5.  10.  28.1] share<=1 0.14 share 0 0.0
+2018-2020 RiskToPotentialStructures n 1000 nan 0 quantiles [1. 1. 2. 3. 8.] share<=1 0.376 share 0 0.0
+2018-2020 ExposureType n 1000 nan 0 quantiles [  79.5  414.  1000.  1000.  1000. ] share<=1 0.017 share 0 0.016
+2021-2022 BurnProbability n 1000 nan 0 quantiles [ 12.    53.75 120.5  210.   267.  ] share<=1 0.018 share 0 0.005
+2021-2022 RiskToPotentialStructures n 1000 nan 0 quantiles [ 4. 14. 35. 58. 74.] share<=1 0.021 share 0 0.005
+2021-2022 ExposureType n 1000 nan 0 quantiles [ 515.4   794.75 1000.   1000.   1000.  ] share<=1 0.007 share 0 0.007
+2023-2025 BurnProbability n 1000 nan 0 quantiles [  1.    1.   16.   79.  174.1] share<=1 0.289 share 0 0.06
+2023-2025 RiskToPotentialStructures n 1000 nan 0 quantiles [ 1.  1.  6. 29. 68.] share<=1 0.372 share 0 0.06
+2023-2025 ExposureType n 1000 nan 0 quantiles [   0.     3.    97.   452.5 1000. ] share<=1 0.217 share 0 0.186
+
+##### 07_v1_vs_insured_losses
+['county', 'state', 'baseMultiplier', 'frequencyLoad', 'severityLoad', 'trendLoad', 'finalMultiplier', 'riskTier'] 25
+['county', 'state', 'fireCount', 'avgFrp', 'riskScore', 'riskTier', 'lat', 'lon', 'estimatedExposureUsd'] 25
+pf matched 25
+   baseMultiplier Spearman vs insured loss cost nan
+   fema Spearman vs insured loss cost 0.27
+   finalMultiplier Spearman vs insured loss cost 0.37
+   frequencyLoad Spearman vs insured loss cost 0.31
+   severityLoad Spearman vs insured loss cost 0.24
+   trendLoad Spearman vs insured loss cost nan
+cc matched 25
+   avgFrp Spearman vs insured loss cost 0.22
+   estimatedExposureUsd Spearman vs insured loss cost -0.51
+   fema Spearman vs insured loss cost 0.27
+   fireCount Spearman vs insured loss cost 0.53
+   lat Spearman vs insured loss cost 0.64
+   lon Spearman vs insured loss cost -0.65
+   riskScore Spearman vs insured loss cost 0.35

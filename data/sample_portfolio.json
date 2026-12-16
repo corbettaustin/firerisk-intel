@@ -1,0 +1,166 @@
+{
+ "label": "Sample portfolio, made-up values",
+ "seed": 20261216,
+ "rows": [
+  {
+   "zip": "95350",
+   "insuredValue": 14250000
+  },
+  {
+   "zip": "92130",
+   "insuredValue": 21250000
+  },
+  {
+   "zip": "93225",
+   "insuredValue": 11500000
+  },
+  {
+   "zip": "96088",
+   "insuredValue": 42750000
+  },
+  {
+   "zip": "95437",
+   "insuredValue": 42000000
+  },
+  {
+   "zip": "91384",
+   "insuredValue": 34250000
+  },
+  {
+   "zip": "93240",
+   "insuredValue": 20750000
+  },
+  {
+   "zip": "94515",
+   "insuredValue": 43000000
+  },
+  {
+   "zip": "93630",
+   "insuredValue": 25500000
+  },
+  {
+   "zip": "95204",
+   "insuredValue": 41000000
+  },
+  {
+   "zip": "95822",
+   "insuredValue": 10250000
+  },
+  {
+   "zip": "91207",
+   "insuredValue": 8500000
+  },
+  {
+   "zip": "92397",
+   "insuredValue": 30250000
+  },
+  {
+   "zip": "92584",
+   "insuredValue": 38750000
+  },
+  {
+   "zip": "92028",
+   "insuredValue": 10750000
+  },
+  {
+   "zip": "95352",
+   "insuredValue": 750000
+  },
+  {
+   "zip": "92570",
+   "insuredValue": 8000000
+  },
+  {
+   "zip": "90278",
+   "insuredValue": 12750000
+  },
+  {
+   "zip": "95124",
+   "insuredValue": 6500000
+  },
+  {
+   "zip": "92886",
+   "insuredValue": 15500000
+  },
+  {
+   "zip": "93433",
+   "insuredValue": 30750000
+  },
+  {
+   "zip": "93612",
+   "insuredValue": 34750000
+  },
+  {
+   "zip": "91763",
+   "insuredValue": 33250000
+  },
+  {
+   "zip": "94965",
+   "insuredValue": 8750000
+  },
+  {
+   "zip": "94546",
+   "insuredValue": 22250000
+  },
+  {
+   "zip": "93291",
+   "insuredValue": 7250000
+  },
+  {
+   "zip": "92081",
+   "insuredValue": 40500000
+  },
+  {
+   "zip": "95829",
+   "insuredValue": 36500000
+  },
+  {
+   "zip": "92036",
+   "insuredValue": 18500000
+  },
+  {
+   "zip": "90290",
+   "insuredValue": 28500000
+  },
+  {
+   "zip": "92118",
+   "insuredValue": 1250000
+  },
+  {
+   "zip": "92408",
+   "insuredValue": 8250000
+  },
+  {
+   "zip": "94555",
+   "insuredValue": 16000000
+  },
+  {
+   "zip": "94547",
+   "insuredValue": 22750000
+  },
+  {
+   "zip": "92832",
+   "insuredValue": 41000000
+  },
+  {
+   "zip": "95742",
+   "insuredValue": 27750000
+  },
+  {
+   "zip": "93105",
+   "insuredValue": 31750000
+  },
+  {
+   "zip": "91766",
+   "insuredValue": 14250000
+  },
+  {
+   "zip": "95969",
+   "insuredValue": 37250000
+  },
+  {
+   "zip": "95062",
+   "insuredValue": 10500000
+  }
+ ]
+}

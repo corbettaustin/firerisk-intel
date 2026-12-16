@@ -1,0 +1,15 @@
+ZIPs in state file with insured value: 2105 | scored: 1765 | can't score: 340 | zero FEMA rate: 102
+insured value that can't be scored: 0.0002
+rate cutoffs per $1,000: [np.float64(0.001), np.float64(0.0553), np.float64(0.5179), np.float64(2.2744)]
+2018-23 loss per $1,000 and share of loss by band 1-5 [0.009, 0.039, 0.67, 0.784, 1.009] [0.008, 0.042, 0.624, 0.261, 0.065]
+2019-23 loss per $1,000 and share of loss by band 1-5 [0.009, 0.044, 0.18, 0.252, 0.973] [0.022, 0.128, 0.452, 0.227, 0.171]
+2021-23 loss per $1,000 and share of loss by band 1-5 [0.005, 0.012, 0.021, 0.06, 1.078] [0.039, 0.096, 0.148, 0.157, 0.56]
+2018-23 without Paradise [0.009, 0.039, 0.278, 0.784, 1.009] [0.013, 0.067, 0.407, 0.411, 0.102]
+order breaks when one of the ten largest-loss ZIPs is dropped: [('90265', [0.009, 0.039, 0.67, 0.472, 1.009]), ('95954', [0.009, 0.039, 0.67, 0.631, 1.009])]
+band spread inside a ZIP (hi-lo): {0: 890, 1: 528, 2: 251, 3: 81, 4: 15}
+                   rate      pct  band  lo  hi
+GEOID_ZCTA5_20                                
+95969           0.00042  0.72578     3   3   4
+90272           0.00081  0.79263     4   1   5
+91001           0.00078  0.78754     4   1   5
+94110           0.00000  0.12408     1   1   1

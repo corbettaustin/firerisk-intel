@@ -1,0 +1,19 @@
+v1 rectangle: latitude 32.5 to 42.0, longitude -124.4 to -114.1, type 0 detections only
+
+year  raw file  v1 app  ratio
+2014     9,158   9,158  1.0
+2015    11,948  11,948  1.0
+2016     9,873   9,873  1.0
+2017    20,369  20,369  1.0
+2018    24,472  24,472  1.0
+2019     5,918  11,836  2.0
+2020    50,727  50,727  1.0
+2021    45,931  91,862  2.0
+2022     7,344  14,688  2.0
+2023     7,652  15,304  2.0
+2024    11,665  23,330  2.0
+
+Raw files: 205,057 detections
+v1 app: 283,567 detections
+Years counted twice: 5 of 11
+Overstatement: 38%

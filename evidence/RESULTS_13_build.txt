@@ -1,0 +1,31 @@
+Results of the v2 build, written by pipeline/build.py
+
+ZIPs with insured value: 2,105 | scored: 1,765 | can't score: 340
+Share of insured value that can't be scored: 0.02%
+
+Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009
+Loss per $1,000 insured, 2021 to 2023, bands 1 to 5: $0.005 $0.012 $0.021 $0.060 $1.078
+
+Without 95969 (Butte): $0.009 $0.039 $0.278 $0.784 $1.009 | order holds
+Without 90265 (Los Angeles): $0.009 $0.039 $0.670 $0.472 $1.009 | order breaks
+Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks
+Without 96001 (Shasta): $0.009 $0.039 $0.645 $0.784 $1.009 | order holds
+Without 94574 (Napa): $0.009 $0.039 $0.644 $0.784 $1.009 | order holds
+Without 95006 (Santa Cruz): $0.009 $0.039 $0.670 $0.715 $1.009 | order holds
+Without 95688 (Solano): $0.009 $0.039 $0.648 $0.784 $1.009 | order holds
+Without 95409 (Sonoma): $0.009 $0.039 $0.650 $0.784 $1.009 | order holds
+Without 93108 (Santa Barbara): $0.009 $0.039 $0.670 $0.733 $1.009 | order holds
+Without 91301 (Los Angeles): $0.009 $0.039 $0.652 $0.784 $1.009 | order holds
+Leave-one-out test: order breaks for 2 of 10 ZIPs (90265, 95954)
+
+Paradise (95969) band: 3 | share of all catastrophe loss: 37%
+Share of catastrophe loss from 2018: 68%
+
+Action Refer: 442 ZIPs, 21% of ZIPs, 12% of insured value, 33% of catastrophe loss
+Action Check: 441 ZIPs, 21% of ZIPs, 28% of insured value, 62% of catastrophe loss
+Action Standard: 882 ZIPs, 42% of ZIPs, 60% of insured value, 5% of catastrophe loss
+Action Can't score, refer: 340 ZIPs, 16% of ZIPs, 0% of insured value, 0% of catastrophe loss
+Any closer look: 58% of ZIPs, 40% of insured value, 95% of catastrophe loss
+
+Gini check, FEMA loss rate on 2021 to 2023 losses: 0.73
+Gini check, insurers' 2020 fire score on 2021 to 2023 losses: 0.69

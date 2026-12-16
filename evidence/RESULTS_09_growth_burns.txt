@@ -1,0 +1,33 @@
+A. Fires of 1,000+ acres, 2014-2024, with enough detections: 412 | homes destroyed in them: 35579 | no growth estimate: 87 fires holding 125 homes
+  fast fires (>2,870 ha in a day): 123 = 30% of fires, 96% of homes, 85% of area
+  same number of LARGEST fires: 96% of homes
+  top 10% by growth: 90% of homes; top 10% by size: 67%
+  Spearman with homes destroyed: growth 0.51 size 0.42 | growth vs size 0.87
+  without Camp: top 10% by growth 84%, by size 46%
+            FIRE_NAME  YEAR_       ha  growth   homes
+                 CAMP   2018  62055.0 20178.0 13972.0
+                TUBBS   2017  14853.0  9902.0  4655.0
+        NORTH COMPLEX   2020 129017.0 61679.0  1523.0
+              VALLEY    2015  30792.0 24160.0  1311.0
+              WOOLSEY   2018  36241.0 27385.0  1191.0
+                CARR    2018  92940.0 13974.0  1081.0
+CZU LIGHTNING COMPLEX   2020  35028.0 15586.0   928.0
+               CALDOR   2021  89757.0 13897.0   783.0
+               THOMAS   2017 114041.0 22323.0   773.0
+                DIXIE   2021 389890.0 44000.0   719.0
+
+B. History 2014-2018 -> insured losses 2019-2023: 1761 ZIPs; ZIPs with over 10% burned in prior 10 years: 188, holding 33% of later losses
+  FEMA loss rate                         Gini=0.56  vs FEMA +0.000 [+0.000,+0.000]
+  fastest nearby fire, past years        Gini=0.31  vs FEMA -0.245 [-0.546,+0.015]
+  FEMA + fastest nearby fire             Gini=0.55  vs FEMA -0.008 [-0.131,+0.103]
+  FEMA + count of fast fires nearby      Gini=0.64  vs FEMA +0.085 [-0.023,+0.176]
+  FEMA x share NOT burned in 10 years    Gini=0.55  vs FEMA -0.009 [-0.019,+0.001]
+  FEMA + insured-home density            Gini=-0.10  vs FEMA -0.658 [-0.773,-0.540]
+
+B. History 2014-2020 -> insured losses 2021-2023: 1757 ZIPs; ZIPs with over 10% burned in prior 10 years: 246, holding 13% of later losses
+  FEMA loss rate                         Gini=0.73  vs FEMA +0.000 [+0.000,+0.000]
+  fastest nearby fire, past years        Gini=0.13  vs FEMA -0.598 [-0.998,-0.201]
+  FEMA + fastest nearby fire             Gini=0.54  vs FEMA -0.192 [-0.349,-0.041]
+  FEMA + count of fast fires nearby      Gini=0.54  vs FEMA -0.185 [-0.284,-0.067]
+  FEMA x share NOT burned in 10 years    Gini=0.73  vs FEMA -0.001 [-0.006,+0.003]
+  FEMA + insured-home density            Gini=0.21  vs FEMA -0.519 [-0.672,-0.359]
