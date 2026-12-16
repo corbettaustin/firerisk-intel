@@ -1,0 +1,109 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { FireFeed } from "../server/fires";
+
+const box = { type: "Polygon", coordinates: [[[-121, 39], [-120.9, 39], [-120.9, 39.1], [-121, 39]]] };
+const record = (fireid: number, t: string, farea: number) => ({ type: "Feature", geometry: box, properties: { fireid, t, farea } });
+const page = (features: unknown[], matched = features.length) =>
+  new Response(JSON.stringify({ type: "FeatureCollection", numberMatched: matched, features }), { status: 200 });
+
+const T0 = Date.parse("2026-12-16T20:00:00Z");
+const MIN = 60_000;
+
+function feed(replies: (() => Response | Promise<Response>)[], dir = mkdtempSync(join(tmpdir(), "fires-"))) {
+  const urls: URL[] = [];
+  let now = T0;
+  const f = new FireFeed({
+    cacheFile: join(dir, "fires.json"),
+    now: () => now,
+    fetch: async (url) => {
+      urls.push(new URL(String(url)));
+      const next = replies.shift();
+      if (!next) throw new Error("no reply left");
+      return next();
+    },
+  });
+  return { f, urls, dir, wait: (ms: number) => (now += ms) };
+}
+
+describe("FireFeed", () => {
+  it("asks for California and the last 7 days", async () => {
+    const { f, urls } = feed([() => page([])]);
+    await f.get();
+    expect(urls[0]!.pathname).toBe("/api/features/collections/public.eis_fire_lf_perimeter_nrt/items");
+    expect(urls[0]!.searchParams.get("bbox")).toBe("-124.6,32.4,-114.1,42.1");
+    expect(urls[0]!.searchParams.get("datetime")).toBe("2026-12-09T20:00:00Z/2026-12-17T20:00:00Z");
+  });
+
+  it("keeps the latest record for each fire", async () => {
+    const { f } = feed([() => page([
+      record(1, "2026-12-15T00:00:00", 4), record(1, "2026-12-16T00:00:00", 6), record(1, "2026-12-15T12:00:00", 5),
+      record(2, "2026-12-14T12:00:00", 9),
+    ])]);
+    const r = await f.get();
+    expect(r.state).toBe("live");
+    expect(r.fires.map((x) => [x.id, x.pass, x.areaSqKm])).toEqual([["1", "2026-12-16T00:00:00", 6], ["2", "2026-12-14T12:00:00", 9]]);
+    expect(r.lastPass).toBe("2026-12-16T00:00:00");
+    expect(r.fetchedAt).toBe("2026-12-16T20:00:00.000Z");
+  });
+
+  it("reads every page", async () => {
+    const { f, urls } = feed([() => page([record(1, "2026-12-16T00:00:00", 6)], 2), () => page([record(2, "2026-12-16T00:00:00", 3)], 2)]);
+    expect((await f.get()).fires).toHaveLength(2);
+    expect(urls[1]!.searchParams.get("offset")).toBe("1");
+  });
+
+  it("treats a day with no fires as a normal live result", async () => {
+    const r = await feed([() => page([])]).f.get();
+    expect(r).toMatchObject({ state: "live", fires: [], lastPass: null });
+  });
+
+  it("calls NASA once in 30 minutes, even when visitors arrive together", async () => {
+    const { f, urls, wait } = feed([() => page([]), () => page([])]);
+    await Promise.all([f.get(), f.get(), f.get()]);
+    wait(29 * MIN);
+    await f.get();
+    expect(urls).toHaveLength(1);
+    wait(2 * MIN);
+    await f.get();
+    expect(urls).toHaveLength(2);
+  });
+
+  it("shows the saved result with its original time when a later call fails", async () => {
+    const { f, wait } = feed([() => page([record(1, "2026-12-16T00:00:00", 6)]), () => new Response("busy", { status: 503 })]);
+    await f.get();
+    wait(31 * MIN);
+    const r = await f.get();
+    expect(r).toMatchObject({ state: "saved", fetchedAt: "2026-12-16T20:00:00.000Z" });
+    expect(r.fires).toHaveLength(1);
+  });
+
+  it("finds the saved result after a restart", async () => {
+    const a = feed([() => page([record(1, "2026-12-16T00:00:00", 6)])]);
+    await a.f.get();
+    const b = feed([() => Promise.reject(new Error("offline"))], a.dir);
+    b.wait(60 * MIN);
+    expect(await b.f.get()).toMatchObject({ state: "saved", fires: [{ id: "1" }] });
+  });
+
+  it("says unavailable when the call fails and nothing is saved", async () => {
+    expect(await feed([() => Promise.reject(new Error("offline"))]).f.get())
+      .toEqual({ state: "unavailable", fetchedAt: null, lastPass: null, fires: [] });
+  });
+
+  it("treats a reply in the wrong shape as a failure, not as no fires", async () => {
+    expect((await feed([() => new Response("<html>maintenance</html>")]).f.get()).state).toBe("unavailable");
+    expect((await feed([() => new Response(JSON.stringify({ detail: "error" }))]).f.get()).state).toBe("unavailable");
+  });
+
+  it("waits a minute before it tries a failed feed again", async () => {
+    const { f, urls, wait } = feed([() => Promise.reject(new Error("offline")), () => page([])]);
+    await f.get();
+    await f.get();
+    expect(urls).toHaveLength(1);
+    wait(61_000);
+    expect((await f.get()).state).toBe("live");
+  });
+});
