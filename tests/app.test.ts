@@ -88,3 +88,11 @@ describe("server", () => {
     expect(res.headers["content-security-policy"]).toContain("default-src 'self'");
   });
 });
+
+describe("frozen scores", () => {
+  it("still match the hash published on Dec 16, 2026", async () => {
+    const res = await request(app()).get("/api/meta").expect(200);
+    expect(res.body.hashMatches).toBe(true);
+    expect(readFileSync("docs/frozen-scores.md", "utf8")).toContain(res.body.sha256);
+  });
+});
