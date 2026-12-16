@@ -2,6 +2,8 @@
 
 An underwriter with hundreds of California ZIP codes can't study them all for wildfire. FireRisk Intel ranks each ZIP code from public data, so the underwriter knows which to review first. It shows the reason behind each rank, and it shows the tests that failed. It doesn't set prices.
 
+**Open the app:** [firerisk-intel.replit.app](https://firerisk-intel.replit.app)
+
 ![The portfolio check. It says that 19 of 40 ZIP codes need a closer look, then lists them with a band, an action, and a reason.](docs/images/portfolio-check.png)
 
 The app is designed for underwriters. No underwriter has been interviewed, and none has used it.

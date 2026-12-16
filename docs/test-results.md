@@ -126,10 +126,22 @@ I split `firerisk-intel/` into its own repository, cloned it into an empty folde
 | `npm run freeze:check` | The hash matches |
 | `python -m pytest pipeline/tests` | 47 pass. 3 are skipped, because they need the raw downloads. |
 
+## Public app check
+
+I published the app on Replit on Dec 16, 2026, at [firerisk-intel.replit.app](https://firerisk-intel.replit.app). It runs without an AI key, on one machine at most.
+
+| Check | Result |
+|---|---|
+| The public scores file matches the frozen fingerprint | Yes |
+| The four pages at a phone's width, 375 pixels, in a desktop browser | All load, with no sideways scroll |
+| An upload of three ZIP codes | Loaded, and the count updated |
+| A memo for 95969 | The standard template, with a note that there is no AI key |
+| NASA's live feed | 10 fires, all readable |
+| Replit's analytics script | Blocked by the app's security rules, so Replit doesn't count visitors. Each page logs an error in the browser console. |
+
 ## Not tested
 
-- Whether Replit passes each visitor's address to the app. If it doesn't, all visitors share one memo limit.
-- Replit. The configuration follows its documentation and hasn't been run there. The documentation shows the `nodejs-20` module and doesn't mention `nodejs-22`, which this project uses. If Replit rejects it, change that line in `.replit`. The app needs Node 20.19 or later to run. Its tests need a newer one.
+- Whether Replit passes each visitor's address to the app. If it doesn't, all visitors share one memo limit. The limit only runs with an AI key, so check this before you add one.
 - The AI memo with a real key.
-- Safari, Firefox, and a real screen reader.
+- A real phone, Safari, Firefox, and a real screen reader.
 - Any underwriter's reaction.
