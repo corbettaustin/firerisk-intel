@@ -175,14 +175,14 @@ function Page({ e }: { e: Evidence }) {
         <p>Claude Code ran the data tests, then wrote the pipeline, the app, and the first drafts of the documents from a written plan. The plan fixed the band rule before the build, and I set the alert's pass marks before that test ran. Automated tests compare the data with the state's totals and every number on this page with its results file.</p>
         <p>Inside the app, AI does one job: it drafts the referral memo. It never sees or writes a figure.</p>
         <h3>In the May 2026 team project</h3>
-        <p>I wrote a playbook of 21 ready-to-use Claude setups for the team, and I coached teammates on using AI in the work they already owned. In December 2026, I rebuilt four of those ideas as reusable Claude skills:</p>
+        <p>I wrote a playbook of 21 ready-to-use Claude setups and shared it with my teammates. I also coached them on using AI in the work they already owned. In December 2026, I rebuilt four of those ideas as reusable Claude skills:</p>
         <ul>
           <li><strong>Sprint toolkit:</strong> a 10-minute planning script, stories, a demo script, and a retrospective.</li>
           <li><strong>Customer feedback loop:</strong> capture feedback, re-rank the backlog, and say what changed.</li>
           <li><strong>Dataset cleaning check:</strong> totals, duplicates, date overlap, and boundaries. The example is version 1's double count.</li>
           <li><strong>Replit feature prompt:</strong> turns a user story into a build prompt with acceptance checks.</li>
         </ul>
-        <p className="sources">Sources: the playbook file dated May 7, 2026, and my own account of the coaching. The skills are labeled "Rebuilt Dec 2026" in the <code>ai-enablement</code> folder.</p>
+        <p className="sources">Sources: the playbook file dated May 7, 2026, and my own account of the sharing and the coaching. The skills are labeled "Rebuilt Dec 2026" in the <code>ai-enablement</code> folder.</p>
       </section>
 
       <section id="frozen">
