@@ -47,8 +47,10 @@ export function createApp({ root, feed, generate, limits = new MemoLimits(), tru
     next();
   });
 
-  app.use("/data", express.static(data, { maxAge: "1h", index: false, fallthrough: false }));
-  app.use("/results", express.static(resolve(root, "evidence"), { maxAge: "1h", index: false, fallthrough: false }));
+  // Browsers keep these files but ask each time whether they changed, so an update can't mix old data with new code.
+  const files = { index: false, fallthrough: false, cacheControl: false, setHeaders: (res: express.Response) => void res.setHeader("cache-control", "no-cache") } as const;
+  app.use("/data", express.static(data, files));
+  app.use("/results", express.static(resolve(root, "evidence"), files));
   app.get("/api/health", (_req, res) => void res.json({ ok: true }));
   app.get("/api/meta", (_req, res) => void res.json(meta));
   app.get("/api/fires", async (_req, res) => void res.set("cache-control", "no-store").json(await feed.get()));

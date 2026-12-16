@@ -27,6 +27,15 @@ describe("server", () => {
     expect(res.body.sha256).toMatch(/^[0-9a-f]{64}$/);
   });
 
+  it("makes browsers recheck the data, so old numbers never meet new code", async () => {
+    const server = app();
+    for (const path of ["/data/evidence.json", "/data/scores_v2.json", "/results/RESULTS.txt"]) {
+      const first = await request(server).get(path).expect(200);
+      expect(first.headers["cache-control"]).toBe("no-cache");
+      await request(server).get(path).set("if-none-match", first.headers.etag!).expect(304);
+    }
+  });
+
   it("returns fires", async () => {
     await request(app()).get("/api/fires").expect(200, noFires);
   });

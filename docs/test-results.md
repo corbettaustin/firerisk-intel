@@ -67,7 +67,7 @@ I used the running app at 1280 px and 375 px wide.
 
 To repeat the feed cases, build the app and run `npm run try:feed -- down`, `empty`, or `saved`.
 
-Problems found this way and fixed: pages returned an error when the project sat in a folder with a dot in its name, negative amounts showed as "$-257,650," and a screen reader would have heard "0 fires" while the feed was down.
+Problems found this way and fixed: after an update, a returning visitor's browser mixed old data with new code and showed a blank page, pages returned an error when the project sat in a folder with a dot in its name, negative amounts showed as "$-257,650," and a screen reader would have heard "0 fires" while the feed was down.
 
 ## Independent review
 
@@ -85,7 +85,7 @@ I split `firerisk-intel/` into its own repository, cloned it into an empty folde
 | Step | Result |
 |---|---|
 | `npm ci` | No known vulnerabilities |
-| `npm test` | 138 of 138 pass |
+| `npm test` | 139 of 139 pass |
 | `npm run build`, then `npm start` | The app starts and the home page loads |
 | `npm run freeze:check` | The hash matches |
 | `python -m pytest pipeline/tests` | 38 pass. 3 are skipped, because they need the raw downloads. |
