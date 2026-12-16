@@ -32,6 +32,8 @@ const overlaps = (a: Box, b: Box) => a.west <= b.east && b.west <= a.east && a.s
 
 interface Props {
   shapes: ShapesFile["features"];
+  /** False when there is no feed, so the map never says "0 fires" by mistake. */
+  known: boolean;
   fires: Fire[];
   portfolio: Map<string, Band | null>;
   near: Set<string>;
@@ -39,7 +41,7 @@ interface Props {
   onSelect: (id: string | null) => void;
 }
 
-export function FireMap({ shapes, fires, portfolio, near, selected, onSelect }: Props) {
+export function FireMap({ shapes, known, fires, portfolio, near, selected, onSelect }: Props) {
   const view = useMemo(() => (selected ? around(selected.geometry) : bounds(california)), [selected]);
   const project = useMemo(() => fit(view), [view]);
   const visible = useMemo(() => shapes.filter((f) => overlaps(bounds(f.geometry), view)), [shapes, view]);
@@ -48,7 +50,7 @@ export function FireMap({ shapes, fires, portfolio, near, selected, onSelect }: 
 
   return (
     <svg className="map" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={selected ? `Map around fire ${selected.id}` : `Map of California with ${fires.length} tracked fires. The list beside it has the same information.`}>
+      aria-label={selected ? `Map around fire ${selected.id}` : known ? `Map of California with ${fires.length} tracked fires. The list beside it has the same information.` : "Map of California without fires, because the feed is unavailable."}>
       <path d={path(california, project)} fill="var(--land)" stroke="var(--axis)" />
       <path d={base} fill="var(--zip)" stroke="#fff" strokeWidth={selected ? 1 : 0.3} />
       {mine.map((f) => {

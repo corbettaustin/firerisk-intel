@@ -689,6 +689,18 @@
    ]
   }
  ],
+ "memo": {
+  "passed": {
+   "v": "20",
+   "file": "RESULTS_15_memo_template.txt",
+   "quote": "Memos that passed every check: 20 of 20"
+  },
+  "tested": {
+   "v": "20",
+   "file": "RESULTS_15_memo_template.txt",
+   "quote": "Memos that passed every check: 20 of 20"
+  }
+ },
  "v1": {
   "raw": {
    "v": "205,057",

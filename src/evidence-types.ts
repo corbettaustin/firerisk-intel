@@ -19,6 +19,7 @@ export interface Evidence {
   replay: Facts<"passEarly" | "passFalse" | "early" | "ever" | "noHomes" | "warned" | "possibly" | "early4h" | "inFirst" | "homes" | "fires">;
   house: Facts<"all" | "completeLow" | "completeHigh" | "destroyedUnknown" | "survivedUnknown">;
   satellite: { period: string; rows: GainRow[] }[];
+  memo: Facts<"passed" | "tested">;
   v1: Facts<"raw" | "shown" | "doubled" | "years" | "over"> & { rows: ({ year: string } & Facts<"raw" | "shown" | "ratio">)[] };
 }
 

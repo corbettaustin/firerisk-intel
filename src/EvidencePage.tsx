@@ -199,6 +199,7 @@ function Page({ e }: { e: Evidence }) {
         <h2>Not tested</h2>
         <ul>
           <li>No underwriter has been interviewed, and none has used this app.</li>
+          <li>The AI version of the memo is untested, because I had no key for it. The standard template passed {e.memo.passed.v} of {e.memo.tested.v} test memos. <a href={`/results/${e.memo.passed.file}`}>Read them</a>.</li>
           <li>The app doesn't know whether FEMA's inputs include fires from the test years.</li>
           <li>The pass marks are my own proposals, not industry standards.</li>
         </ul>

@@ -12,8 +12,8 @@ export interface MemoFact {
 }
 
 const LATEST = "2023";
-const usd = (v: number) =>
-  v >= 1e9 ? `$${(v / 1e9).toFixed(1)} billion` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)} million` : `$${Math.round(v).toLocaleString("en-US")}`;
+const usd = (v: number): string =>
+  v < 0 ? `−${usd(-v)}` : v >= 1e9 ? `$${(v / 1e9).toFixed(1)} billion` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)} million` : `$${Math.round(v).toLocaleString("en-US")}`;
 const total = (z: ZipRow) => Object.values(z.catLoss).reduce((a, b) => a + b, 0);
 
 /** Every figure a memo may contain, taken from one row of the scores file. Fields without data are left out. */
@@ -106,9 +106,10 @@ export function templateMemo(z: ZipRow): string {
   const losses = total(z) > 0
     ? "Insurers reported {{cat_loss_total}} in catastrophe fire and smoke losses here from {{loss_years}}."
     : "Insurers reported no catastrophe fire or smoke losses here from {{loss_years}}, which alone doesn't show that risk is small.";
-  const exposure = "In the latest year of the state file, insurers covered {{insured_value_2023}} of value here and collected {{premium_2023}} in premium. That premium covers every peril, not only wildfire.";
+  const exposure = z.policies[LATEST] <= 0 ? "In the latest year, no insurer in the state file reported policies here."
+    : "In the latest year of the state file, insurers covered {{insured_value_2023}} of value here and collected {{premium_2023}} in premium. That premium covers every peril, not only wildfire.";
   if (z.status === "cant_score") {
-    return `${place} has no score. Suggested action: {{action}}. The Census maps no area for this ZIP code, so FEMA's data can't be matched to it. ${losses} ${exposure} Next, find out which locations these policies cover, and review them under the ZIP code where the buildings stand.`;
+    return `${place} has no score. Suggested action: {{action}}. The Census maps no area for this ZIP code, so FEMA's data can't be matched to it. ${losses} ${exposure} Next, get the street addresses, and review them under the ZIP code where the buildings stand.`;
   }
   const spread = z.bandLow === z.bandHigh ? "Risk is similar across the ZIP code." : "Risk is uneven: parts of the ZIP code range from band {{band_low}} to band {{band_high}}.";
   const insurers = z.insurerFireScore === null ? "" : " Insurers' own average fire score for the area was {{insurer_fire_score}}.";
@@ -119,7 +120,7 @@ export function templateMemo(z: ZipRow): string {
 }
 
 /** The app adds this line to every memo, so it never depends on the model. */
-export const LIMITS_LINE = "This memo ranks a ZIP code. It doesn't set a price or decide on any single home.";
+export const LIMITS_LINE = "This memo covers a whole ZIP code. It doesn't set a price or decide on any single home.";
 
 function fill(draft: string, z: ZipRow, source: MemoResponse["source"], note: string | null): MemoResponse {
   const values = new Map(facts(z).map((f) => [f.name, f.value]));

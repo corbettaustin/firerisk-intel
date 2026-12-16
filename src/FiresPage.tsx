@@ -60,7 +60,7 @@ function Fires({ feed, shapes }: { feed: FireResponse; shapes: ShapesFile["featu
       )}
       <div className="fires">
         <div className="map-wrap">
-          <FireMap shapes={shapes} fires={inside} portfolio={bands} near={nearZips} selected={selected} onSelect={setSelected} />
+          <FireMap shapes={shapes} known={feed.state !== "unavailable"} fires={inside} portfolio={bands} near={nearZips} selected={selected} onSelect={setSelected} />
           {selected && <button type="button" className="map-back" onClick={() => setSelected(null)}>Show all of California</button>}
           <ul className="legend">
             <li><i style={{ background: "var(--accent)" }} />Fire</li>

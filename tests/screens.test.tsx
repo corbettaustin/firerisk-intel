@@ -109,6 +109,7 @@ describe("live fires", () => {
     await open("/fires", /Live fires/);
     expect(await screen.findByText("NASA feed unavailable.")).toBeTruthy();
     expect(screen.queryByText(/No tracked fires/)).toBeNull();
+    expect(screen.getByRole("img", { name: /Map of California/ }).getAttribute("aria-label")).not.toMatch(/0 tracked fires/);
   });
 
   it("labels a saved result with its time", async () => {

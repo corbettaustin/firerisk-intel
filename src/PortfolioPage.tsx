@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { parsePortfolio, type ParsedPortfolio } from "../shared/csv";
 import { type AssessedRow, summarize } from "../shared/portfolio";
@@ -40,8 +40,10 @@ function Messages({ result }: { result: ParsedPortfolio }) {
     </ul>
   );
   const { rows, errors, notes } = result;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.scrollIntoView({ block: "nearest" }), [result]);
   return (
-    <div className="messages" role="alert">
+    <div className="messages" role="alert" ref={box}>
       {errors.length > 0 && (
         <div className="problem">
           <p><strong>{rows.length === 0 ? "Nothing was loaded, so the table didn't change." : `${errors.length === 1 ? "1 row was" : `${errors.length.toLocaleString("en-US")} rows were`} left out. The other ${rows.length.toLocaleString("en-US")} loaded.`}</strong></p>
@@ -71,7 +73,7 @@ function OwnPortfolio({ onDone }: { onDone: (clean: boolean) => void }) {
 
   return (
     <section className="own" aria-label="Check your own ZIP codes">
-      <p>Use a CSV file with the headings <code>zip</code> and <code>insured_value</code>. Your data stays in this browser. The app doesn't send or store it.</p>
+      <p>Use a CSV file with the headings <code>zip</code> and <code>insured_value</code>. Your file stays in this browser. The app sends one ZIP code to its server only when you ask for a memo.</p>
       <div className="own-grid">
         <div>
           <label htmlFor={textId}>Paste rows</label>

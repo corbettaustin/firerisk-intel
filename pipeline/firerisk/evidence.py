@@ -174,6 +174,7 @@ def collect(folder):
                 satellite("2021-2023", "FEMA + detections per km2 in ZIP", "FEMA plus detections"),
                 growth("2021-2023", "FEMA + count of fast fires nearby", "FEMA plus nearby fast fires")]},
         ],
+        "memo": read("RESULTS_15_memo_template.txt", r"passed every check: (\d+) of (\d+)", "passed", "tested"),
         "v1": {
             **read(V, r"Raw files: ([\d,]+) detections", "raw"), **read(V, r"v1 app: ([\d,]+) detections", "shown"),
             **read(V, r"Years counted twice: (\d+) of (\d+)", "doubled", "years"), **read(V, r"Overstatement: (\d+%)", "over"),
