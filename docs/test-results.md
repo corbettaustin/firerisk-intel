@@ -102,7 +102,7 @@ Not changed:
 
 - **Random order for ties.** The historical ranking test puts tied ZIP codes in random order. Codex averaged the ties and got -0.457 for recent losses, where the test shows -0.44. I kept the original result, and the page explains the ties.
 - **Strict memo checks.** They reject some correct sentences. The app then uses the template, which is the safer mistake.
-- **My name in the credits.** Codex flagged it as personal information. I want it there.
+- **The author's name in the credits.** Codex flagged it as personal information. It is the credit line for this project, so it stays.
 
 ## Clean clone test
 
