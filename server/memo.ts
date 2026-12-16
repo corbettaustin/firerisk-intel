@@ -24,8 +24,8 @@ export function facts(z: ZipRow): MemoFact[] {
     z.county ? { name: "county", value: z.county, meaning: "the county name, without the word County" } : null,
     { name: "action", value: z.action, meaning: "the suggested action, set by a fixed rule" },
     z.band ? { name: "band", value: String(z.band), meaning: "the risk band; a higher band means higher expected wildfire loss" } : null,
-    z.bandLow ? { name: "band_low", value: String(z.bandLow), meaning: "the band of the lowest-risk parts of the ZIP code" } : null,
-    z.bandHigh ? { name: "band_high", value: String(z.bandHigh), meaning: "the band of the highest-risk parts of the ZIP code" } : null,
+    z.bandLow ? { name: "band_low", value: String(z.bandLow), meaning: "the low end of the neighborhood bands that hold most of the building value" } : null,
+    z.bandHigh ? { name: "band_high", value: String(z.bandHigh), meaning: "the high end of the neighborhood bands that hold most of the building value" } : null,
     z.percentile
       ? { name: "fema_rank", value: `${rankPercent(z.percentile)}%`, meaning: "share of scored California ZIP codes with lower expected wildfire loss, according to FEMA" }
       : null,
@@ -64,7 +64,7 @@ const BANNED: [RegExp, string][] = [
   [/\b(this|that|the|a|an|any|each|every|single|individual|specific)\s+(house|home|property|dwelling|building|structure|address|homeowner)\b/i, "makes a claim about a single house"],
   [/\bresidences?\b/i, "makes a claim about a single house"],
   [/\b(bind\w*|insure|write|cover|quote|offer|issue|renew\w*|restrict\w*|withhold\w*)\b/i, "makes a coverage decision"],
-  [/\b(should|must|ought|shall|needs? to|ha(s|ve) to|recommend\w*|advis\w*|suggest\w*|consider\w*)\b/i, "gives advice, which is the app's job"],
+  [/\b(should|must|ought|shall|needs? to|ha(s|ve) to|recommend\w*|advis\w*|suggest\w*|consider\w*|warrants?|referrals?|refer|referred)\b/i, "gives advice, which is the app's job"],
   [/\b(safe|safer|safest|safely|no risk|low risk|low-risk|little risk|minimal risk)\b/i, "calls the area safe or low risk"],
 ];
 /** A plain statement starts with one of these words. A command, such as "Bind coverage," doesn't. */
@@ -73,7 +73,7 @@ const OPENERS = new Set(("a about across all although and at because besides bey
   "through together under unlike when where while wildfire with within zip").split(" "));
 /** These figures only make sense inside one exact phrase. */
 const PHRASES: [string, string[]][] = [
-  ["from band {{band_low}} to band {{band_high}}", ["band_low", "band_high"]],
+  ["most of its building value sits in neighborhoods from band {{band_low}} to band {{band_high}}", ["band_low", "band_high"]],
   ["higher here than in {{fema_rank}} of scored California ZIP codes", ["fema_rank"]],
 ];
 /** Words that have to sit closest to each figure, so a loss can't be presented as premium. */
@@ -117,8 +117,11 @@ export function findProblems(draft: string, allowed: MemoFact[]): string[] {
   if (/[{}]/.test(prose)) out.push("has a broken placeholder brace");
   if (/[\p{L}}]\{\{|\}\}[\p{L}{]/u.test(draft)) out.push("has placeholders that touch each other or a word");
   for (const [phrase, inside] of PHRASES) {
-    const rest = draft.replaceAll(phrase, " ");
+    const rest = draft.replace(/Most of its/g, "most of its").replaceAll(phrase, " ");
     for (const name of inside) if (names.has(name) && rest.includes(`{{${name}}}`)) out.push(`uses {{${name}}} outside the exact words "${phrase}"`);
+  }
+  for (const sentence of draft.split(/(?<=[.!?])\s/)) {
+    if (sentence.includes("{{cat_loss_total}}") && !sentence.includes("{{loss_years}}")) out.push("uses {{cat_loss_total}} without {{loss_years}} in the same sentence");
   }
   for (const sentence of draft.trim().split(/(?<=[.!?:;])\s+/)) {
     const first = /^[^\p{L}{]*(\{\{|\p{L}+)/u.exec(sentence)?.[1];
@@ -139,7 +142,7 @@ The app fills in every figure after you write. Put a placeholder in double brace
 
 Write about 80 words of plain text in a single paragraph, without a heading or a list. Use short statements in active voice, and start each one with a plain word such as "Insurers", "The", "FEMA's", "This", or "Risk".
 
-Name each figure right next to its placeholder, as losses, premium, insured value, policies, or fire score. Where the request gives exact words for a placeholder, use those words.
+Name each figure right next to its placeholder, as losses, premium, insured value, policies, or fire score. Give the loss total and its years in the same sentence. Where the request gives exact words for a placeholder, use those words.
 
 Describe the data, and stop there. Leave out the band, the suggested action, prices, rates, coverage decisions, next steps, advice of any kind, and statements about a particular house. Don't describe the area as safe or low risk. State only what the request tells you.`;
 
@@ -179,7 +182,7 @@ export function templateExplanation(z: ZipRow): string {
   const exposure = z.policies[LATEST] <= 0 ? "In the latest year, no insurer in the state file reported policies here."
     : "In the latest year of the state file, insurers covered {{insured_value_2023}} of value here and collected {{premium_2023}} in premium. That premium covers every peril, not only wildfire.";
   if (z.status === "cant_score") return `The Census maps no area for this ZIP code, so FEMA's data can't be matched to it. ${losses} ${exposure}`;
-  const spread = z.bandLow !== z.bandHigh ? "Risk is uneven: neighborhoods in the ZIP code range from band {{band_low}} to band {{band_high}}."
+  const spread = z.bandLow !== z.bandHigh ? "Risk is uneven. Most of its building value sits in neighborhoods from band {{band_low}} to band {{band_high}}."
     : z.bandLow === z.band ? "Risk is similar across the ZIP code." : "Most of its building value sits in band {{band_low}} neighborhoods.";
   const rank = z.percentile
     ? "FEMA's expected wildfire loss ranks higher here than in {{fema_rank}} of scored California ZIP codes."

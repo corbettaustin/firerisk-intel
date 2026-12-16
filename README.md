@@ -24,11 +24,11 @@ Version 2 replaces the math. It ranks ZIP codes with a public FEMA score, and it
 | Paradise, the largest loss in the file, is in a high band | **Miss:** band 3 of 5 |
 | A live-fire alert flags 70% of home-destroying fires in time | **Fail:** 27%, so I cut the alert |
 
-The ranking measure is the Gini coefficient, where 0 is random and 1 is perfect. The score doesn't beat insurers: premium per dollar insured ranked losses better, at 0.83. The test also looks back: FEMA's file is newer than the loss years, so it may contain hindsight. Only the frozen scores can show how the ranking does on losses it hasn't seen. See [test results](docs/test-results.md) for the rest.
+The ranking measure is the Gini coefficient, where 0 is random and 1 is perfect. The score doesn't beat insurers: premium per dollar insured ranked losses better, at 0.83. The test also looks back: FEMA's file is newer than the loss years, so it may contain hindsight. The [frozen scores](docs/frozen-scores.md) allow a fairer test when the state publishes new losses. See [test results](docs/test-results.md) for the rest.
 
 ## Run the app
 
-You need [Node.js](https://nodejs.org) 24.15 or later, or a 22 release from 22.22.2. The data is in the repository, and no key is needed.
+You need [Node.js](https://nodejs.org) 24 (24.15 or later) or 22 (22.22.2 or later). The data is in the repository, and no key is needed.
 
 ```
 npm ci

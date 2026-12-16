@@ -89,6 +89,7 @@ export class FireFeed {
     // NASA stamps passes in local time without a zone, so the window runs one day past now.
     const range = `${iso(now - 7 * DAY)}/${iso(now + DAY)}`;
     const records: unknown[] = [];
+    let expected: number | undefined;
     for (let i = 0; ; i++) {
       // A partial list could hide a fire, so anything short of the full list counts as a failed call.
       if (i === MAX_PAGES) throw new Error("reply has more pages than the app reads");
@@ -102,11 +103,13 @@ export class FireFeed {
       if (!Array.isArray(body.features)) throw new Error("reply has no features list");
       records.push(...body.features);
       const got = body.features.length;
-      if (body.numberMatched === undefined ? got < PAGE : records.length >= body.numberMatched) break;
-      if (got === 0) throw new Error(`reply stopped at ${records.length} of ${body.numberMatched} records`);
+      if (body.numberMatched !== undefined) expected = Math.max(expected ?? 0, body.numberMatched);
+      if (expected === undefined ? got < PAGE : records.length >= expected) break;
+      if (got === 0) throw new Error(`reply stopped at ${records.length} of ${expected} records`);
     }
     const latest = new Map<string, Fire>();
     const readable = records.filter(isRecord);
+    if (records.length > 0 && readable.length === 0) throw new Error("no record could be read");
     for (const { geometry, properties: p } of readable) {
       const id = String(p.fireid);
       if ((latest.get(id)?.pass ?? "") >= p.t) continue;

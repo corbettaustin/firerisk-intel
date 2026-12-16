@@ -105,6 +105,15 @@ describe("FireFeed", () => {
     expect((await feed(replies).f.get()).state).toBe("unavailable");
   });
 
+  it("doesn't believe a total that shrinks between pages", async () => {
+    const some = [1, 2, 3].map((n) => record(n, "2026-12-16T00:00:00", 6));
+    expect((await feed([() => page(some, 6), () => page([], 0)]).f.get()).state).toBe("unavailable");
+  });
+
+  it("treats a reply as a failure when none of its records can be read", async () => {
+    expect((await feed([() => page([{ ...record(1, "2026-12-16T00:00:00", 6), geometry: null }])]).f.get()).state).toBe("unavailable");
+  });
+
   it("keeps the last complete result when a later one is partial", async () => {
     const { f, wait } = feed([
       () => page([record(1, "2026-12-16T00:00:00", 6), record(2, "2026-12-16T00:00:00", 6)]),

@@ -6,7 +6,7 @@ import { scores, zip } from "./helpers";
 
 const paradise = zip("95969");
 const unscored = zip("95352");
-const GOOD = `FEMA's expected wildfire loss ranks higher here than in {{fema_rank}} of scored California ZIP codes. Neighborhoods range from band {{band_low}} to band {{band_high}}. Insurers reported {{cat_loss_total}} in catastrophe fire and smoke losses over {{loss_years}}. They collected {{premium_2023}} in premium for the latest year, and that covers every peril. Insurers gave the area an average fire score of {{insurer_fire_score}}.`;
+const GOOD = `FEMA's expected wildfire loss ranks higher here than in {{fema_rank}} of scored California ZIP codes. Most of its building value sits in neighborhoods from band {{band_low}} to band {{band_high}}. Insurers reported {{cat_loss_total}} in catastrophe fire and smoke losses over {{loss_years}}. They collected {{premium_2023}} in premium for the latest year, and that covers every peril. Insurers gave the area an average fire score of {{insurer_fire_score}}.`;
 
 const replies = (...texts: (string | Error)[]) => {
   const calls: string[] = [];
@@ -59,7 +59,7 @@ describe("memo checks", () => {
     expect(problems(GOOD.replace("{{premium_2023}}", "{{premium_2023}}k")).join()).toMatch(/touch/);
   });
 
-  it.each(["The insurer score is {{band_high}}.", "The area is in band {{band_high}}.", "Parts range from band {{band_high}} to band {{band_low}}.",
+  it.each(["The insurer score is {{band_high}}.", "The area is in band {{band_high}}.", "Parts range from band {{band_high}} to band {{band_low}}.", "Neighborhoods range from band {{band_low}} to band {{band_high}}.",
     "Loss ranks lower here than in {{fema_rank}} of ZIP codes.", "The band is {{insurer_fire_score}}."])("rejects a figure in the wrong role: %s", (bad) => {
     expect(problems(`${GOOD} ${bad}`).join()).toMatch(/wrong label|exact words/);
   });
@@ -70,15 +70,20 @@ describe("memo checks", () => {
     "Insurers here should charge extra.", "Insurers should stop writing here.", "Do not insure here.", "Avoid writing policies here.", "Exclude wildfire from new policies.",
     "Bind coverage immediately.", "Cover this residence.", "The premium should be increased.", "Insure only the safest properties.", "Walk away from this area.",
     "The best course is to bind coverage.", "In this area, cover fewer homes.",
+    "This loss history warrants referral for a full underwriting review.", "The area belongs in a referral.",
   ])("rejects advice, pricing, a decision, or a claim about one house: %s", (bad) => {
     expect(problems(`${GOOD} ${bad}`)).not.toEqual([]);
   });
 
   it("rejects a dollar figure under the wrong label", () => {
     expect(problems(`${GOOD} The premium here is {{cat_loss_total}}.`).join()).toMatch(/cat_loss_total.*loss/);
-    expect(problems(`${GOOD} Insurers collected {{cat_loss_total}} in premium and reported {{premium_2023}} in losses.`)).toHaveLength(2);
+    expect(problems(`${GOOD} Insurers collected {{cat_loss_total}} in premium and reported {{premium_2023}} in losses.`).filter((p) => p.includes("wrong label"))).toHaveLength(2);
     expect(problems(`${GOOD} That compares with {{insured_value_2023}}.`).join()).toMatch(/insured_value_2023/);
     expect(problems(`${GOOD} Insurers covered {{insured_value_2023}} of value across {{policies_2023}} policies.`)).toEqual([]);
+  });
+
+  it("rejects the loss total without its years", () => {
+    expect(problems(GOOD.replace("over {{loss_years}}", "in the latest year")).join()).toMatch(/loss_years/);
   });
 
   it("rejects explanations that are far too short or long", () => {
@@ -110,6 +115,10 @@ describe("FEMA rank", () => {
 });
 
 describe("neighborhood range", () => {
+  it("doesn't say the neighborhoods stop at the range, because a tenth of the value can sit outside each end", () => {
+    expect(templateMemo(zip("91761"))).toContain("Most of its building value sits in neighborhoods from band {{band_low}} to band {{band_high}}.");
+  });
+
   it("says where most of the value sits when that differs from the ZIP code's own band", () => {
     expect(templateMemo(zip("91008"))).toContain("Most of its building value sits in band {{band_low}} neighborhoods.");
     expect(templateMemo(zip("91008"))).not.toContain("similar");

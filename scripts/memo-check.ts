@@ -39,7 +39,7 @@ export function checkMemo(memo: MemoResponse, z: ZipRow): string[] {
 
   if (/\b(surcharge|discount|multiplier|deductible|(raise|increase|lower|reduce|adjust) the (premium|rate|price))/i.test(text)) problems.push("suggests a price");
   if (/\b(decline|deny|reject|approve|cancel|non-?renew)\b/i.test(text)) problems.push("makes a coverage decision");
-  if (/\b(should|must|ought to|recommend|advise)\b/i.test(text)) problems.push("gives advice");
+  if (/\b(should|must|ought to|recommend|advise|warrants?)\b/i.test(text)) problems.push("gives advice");
   if (/\b(bind|insure|cover) /i.test(text)) problems.push("makes a coverage decision");
   if (/\b(residences?|safest|safer)\b/i.test(text)) problems.push("names a residence or calls something safe");
   const body = text.replace("It doesn't set a price or decide on any single home.", "");

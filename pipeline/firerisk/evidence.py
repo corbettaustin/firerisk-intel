@@ -17,7 +17,7 @@ def band_loss_rates(home, bands, years, drop=()):
 
 
 def in_order(values):
-    return all(a <= b for a, b in zip(values, values[1:]))
+    return all(a < b for a, b in zip(values, values[1:]))
 
 
 def write_build_results(path, home, df, scores, published, loaded):

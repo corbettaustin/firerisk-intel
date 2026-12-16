@@ -1,6 +1,6 @@
 # Frozen scores
 
-I froze these scores on Dec 16, 2026, so that later losses can prove them right or wrong.
+I froze these scores on Dec 16, 2026, so that I can't change them after the state publishes new losses. FEMA's December 2025 file could already reflect some fires from 2024 and 2025, so a good result won't rule out hindsight.
 
 | Item | Value |
 |---|---|

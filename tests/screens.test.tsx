@@ -204,6 +204,20 @@ describe("live fires", () => {
     quiet.mockRestore();
   });
 
+  it("keeps an uploaded portfolio when another page breaks", async () => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    fires = { ...live, fires: [{ id: "1", pass: live.lastPass!, areaSqKm: 1, geometry: { type: "Polygon", coordinates: [] } }] };
+    await open("/", /closer look/);
+    fireEvent.click(screen.getByRole("button", { name: "Check your own ZIP codes" }));
+    fireEvent.change(screen.getByRole("textbox", { name: /paste/i }), { target: { value: "zip,insured_value\n95969,100\n90265,100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check these ZIP codes" }));
+    fireEvent.click(screen.getByRole("link", { name: "Live fires" }));
+    await screen.findByRole("heading", { level: 1, name: /ran into a problem/ });
+    fireEvent.click(screen.getByRole("link", { name: "Portfolio check" }));
+    await screen.findByRole("heading", { level: 1, name: /of 2 ZIP codes/ });
+    quiet.mockRestore();
+  });
+
   it("gives each zoom button its own name", async () => {
     const square = (x: number) => ({ type: "Polygon" as const, coordinates: [[[x, 39], [x + 0.1, 39], [x + 0.1, 39.1], [x, 39.1], [x, 39]]] });
     fires = { ...live, fires: [1, 2].map((n) => ({ id: String(n), pass: live.lastPass!, areaSqKm: n * 10, geometry: square(-122 + n / 2) })) } as FireResponse;
@@ -243,6 +257,15 @@ describe("evidence", () => {
     vi.stubGlobal("fetch", async (url: string) => (url === "/data/evidence.json" ? { ok: true, json: async () => real } : before(url)));
     await open("/evidence", /Evidence and decisions/);
     expect(within(screen.getAllByRole("table")[0]!).getAllByText(/Fail|Miss/)).toHaveLength(5);
+  });
+
+  it("doesn't call two equal bands a rise", async () => {
+    const real = JSON.parse(readFileSync("data/evidence.json", "utf8"));
+    real.bands[0].rates[2].v = real.bands[0].rates[1].v;
+    const before = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string) => (url === "/data/evidence.json" ? { ok: true, json: async () => real } : before(url)));
+    await open("/evidence", /Evidence and decisions/);
+    expect(within(screen.getAllByRole("table")[0]!).getAllByText(/Fail|Miss/)).toHaveLength(4);
   });
 
   it("says when it can't check the fingerprint", async () => {

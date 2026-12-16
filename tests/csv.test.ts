@@ -74,10 +74,31 @@ describe("parsePortfolio", () => {
     expect(r.errors[0]).toBe('Row 2: the amount looks split by its commas. Put quotes around it, such as "1,200,000".');
   });
 
-  it.each(['95969,"1,200,000', '95969,12"34"', '95969,"12"34'])("refuses stray or unclosed quotes: %s", (row) => {
+  it.each(['95969,12"34"', '95969,"12"34'])("refuses stray quotes: %s", (row) => {
     const r = parsePortfolio(`zip,insured_value\n${row}\n90210,700`);
     expect(r.rows).toEqual([{ zip: "90210", insuredValue: 700 }]);
     expect(r.errors).toEqual(["Row 2: the quotation marks don't match up."]);
+  });
+
+  it("refuses a file with a quote left open, because the next lines could belong to that cell", () => {
+    for (const csv of ['zip,insured_value\n95969,"1,200,000\n90210,700', 'zip,insured_value,note\n95969,100,"see also\n90265,5000000,example"\n90210,700,x']) {
+      const r = parsePortfolio(csv);
+      expect(r.rows).toEqual([]);
+      expect(r.errors).toEqual(["Row 2: a quotation mark isn't closed on the same line. Remove line breaks inside cells, then try again."]);
+    }
+  });
+
+  it("trusts a quoted amount, whatever the next cell holds", () => {
+    expect(parsePortfolio('zip,insured_value,policies\n95969,"500",123').rows).toEqual([{ zip: "95969", insuredValue: 500 }]);
+  });
+
+  it("adds cents exactly", () => {
+    const r = parsePortfolio('zip,insured_value\n95969,"$120,000.00"\n95969,"$150,000.08"\n95969,"$130,000.42"');
+    expect(r.rows).toEqual([{ zip: "95969", insuredValue: 400000.5 }]);
+  });
+
+  it("measures the 2 MB limit in bytes", () => {
+    expect(parsePortfolio("zip,insured_value\n" + "é".repeat(1_050_000)).errors).toEqual(["The file is larger than 2 MB."]);
   });
 
   it("refuses a dollar sign or space inside the number", () => {

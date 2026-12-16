@@ -51,7 +51,7 @@ All of these decisions were made on Dec 16, 2026. The first five also appear in 
 ## 9. Freeze the scores
 
 - **Options:** update the scores as data arrives, or fix them now.
-- **Reason:** scores published before the state's next release can't have seen its losses. That is the fairest test available.
+- **Reason:** scores published before the state's next release can't be tuned to its losses. The test is fairer, not perfect: FEMA's December 2025 file could already reflect some fires from 2024 and 2025.
 
 ## 10. Leave one rule unused
 

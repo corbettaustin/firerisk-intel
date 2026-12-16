@@ -98,8 +98,18 @@ Fixed:
 - The README named a Node version that is too old for the test tools.
 - Smaller fixes cover negative bars in the loss chart, rounding, upload messages, privacy wording, and states where the server doesn't answer.
 
+Codex then checked the fixes and asked for more, all done:
+
+- A CSV file with a line break inside a quoted cell could load a made-up row. The app now refuses the whole file and says why.
+- A NASA reply whose total shrank partway, or with no readable records, counted as a good one.
+- A broken page could throw away an uploaded portfolio.
+- The memo said that neighborhoods "range" between two bands, although up to a fifth of the building value can sit outside them. It now says "most of its building value."
+- The app said the frozen test uses losses that the score hasn't seen. FEMA's December 2025 file could already reflect some fires from 2024 and 2025, so the text now says that the test is fairer, not perfect.
+- Smaller fixes cover cents, the 2 MB limit, equal band values, Node versions, and the cleaning check.
+
 Not changed:
 
+- **Memo counts in memory.** A restart still clears them. [Decision 12](decision-log.md) explains why.
 - **Random order for ties.** The historical ranking test puts tied ZIP codes in random order. Codex averaged the ties and got -0.457 for recent losses, where the test shows -0.44. I kept the original result, and the page explains the ties.
 - **Strict memo checks.** They reject some correct sentences. The app then uses the template, which is the safer mistake.
 - **The author's name in the credits.** Codex flagged it as personal information. It is the credit line for this project, so it stays.
@@ -111,10 +121,10 @@ I split `firerisk-intel/` into its own repository, cloned it into an empty folde
 | Step | Result |
 |---|---|
 | `npm ci` | No known vulnerabilities |
-| `npm test` | 183 of 183 pass |
+| `npm test` | 195 of 195 pass |
 | `npm run build`, then `npm start` | The app starts and the home page loads |
 | `npm run freeze:check` | The hash matches |
-| `python -m pytest pipeline/tests` | 46 pass. 3 are skipped, because they need the raw downloads. |
+| `python -m pytest pipeline/tests` | 47 pass. 3 are skipped, because they need the raw downloads. |
 
 ## Not tested
 

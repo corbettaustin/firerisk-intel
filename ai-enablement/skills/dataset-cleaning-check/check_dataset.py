@@ -25,11 +25,11 @@ def main():
 
     for path in args.files:
         name = path.name if path.name not in seen else str(path)
-        d = pd.read_csv(path, low_memory=False)
+        d = pd.read_csv(path, dtype=str, keep_default_na=False)  # As text, so one decimal in a column doesn't turn 34 into 34.0.
         total += len(d)
         print(f"{name}: {rows(len(d))}")
         d = d[sorted(d.columns)]  # A copy with its columns in another order is still a copy.
-        keys = pd.util.hash_pandas_object(d.astype(str), index=False)
+        keys = pd.util.hash_pandas_object(d, index=False)
         repeated = int(keys.duplicated().sum())
         if repeated:
             problems.append(f"{name} has {repeated:,} repeated row{'' if repeated == 1 else 's'}")

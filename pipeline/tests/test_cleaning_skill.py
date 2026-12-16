@@ -54,3 +54,10 @@ def test_files_with_the_same_name_in_two_folders_stay_apart(tmp_path):
         paths.append(str(tmp_path / folder / "fires.csv"))
     code, out = run(tmp_path, {}, *paths)
     assert code == 1 and "shares 1 of its 1 rows" in out
+
+
+def test_a_shared_row_is_found_when_other_rows_change_the_number_type(tmp_path):
+    (tmp_path / "a.csv").write_text("latitude,longitude\n34,-118\n", encoding="utf-8")
+    (tmp_path / "b.csv").write_text("longitude,latitude\n-118,34\n-119.5,35.5\n", encoding="utf-8")
+    code, out = run(tmp_path, {}, str(tmp_path / "a.csv"), str(tmp_path / "b.csv"))
+    assert code == 1 and "b.csv shares 1 of its 2 rows with a.csv" in out

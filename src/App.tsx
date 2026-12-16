@@ -86,8 +86,8 @@ export function App() {
       </header>
       <PageChange />
       <main id="main" tabIndex={-1}>
-      <PageGuard path={path}>
       <DataProvider>
+      <PageGuard path={path}>
         <Suspense fallback={<div className="page" aria-busy="true"><p className="quiet">Loading…</p></div>}>
           <Switch>
             <Route path="/"><PortfolioPage /></Route>
@@ -102,8 +102,8 @@ export function App() {
             </Route>
           </Switch>
         </Suspense>
-      </DataProvider>
       </PageGuard>
+      </DataProvider>
       </main>
       <footer className="foot">
         <p>A screening tool built on public data. It isn't a rating tool, and it doesn't predict whether a house will burn.</p>

@@ -30,7 +30,7 @@ export function BandRuler({ percentile, low, high, band }: { percentile: number;
   const at = percentile * 100;
   const pct = rankPercent(percentile);
   return (
-    <div className="ruler" role="img" aria-label={`${percentile > 0 ? `Ranks higher than ${pct}% of scored ZIP codes` : "Tied for the lowest rank among scored ZIP codes"}, in band ${band}. Parts of it range from band ${low} to band ${high}.`}>
+    <div className="ruler" role="img" aria-label={`${percentile > 0 ? `Ranks higher than ${pct}% of scored ZIP codes` : "Tied for the lowest rank among scored ZIP codes"}, in band ${band}. Most of its building value sits in ${low === high ? `band ${low}` : `bands ${low} to ${high}`}.`}>
       <div className="ruler-mark" style={{ left: `${at}%` }}><span>{percentile > 0 ? `${pct}%` : "Lowest"}</span></div>
       <div className="ruler-bar">
         {SHARES.map((s, i) => (

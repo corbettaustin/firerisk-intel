@@ -61,7 +61,7 @@ function Page({ e }: { e: Evidence }) {
   const all = e.bands[0]!, recent = e.bands[1]!;
   const top = Math.max(...e.bands.flatMap((b) => b.rates.map(num)));
   const r = e.replay;
-  const rises = e.bands.every((p) => p.rates.every((x, i) => i === 0 || num(x) >= num(p.rates[i - 1]!)));
+  const rises = e.bands.every((p) => p.rates.every((x, i) => i === 0 || num(x) > num(p.rates[i - 1]!)));
 
   return (
     <div className="page evidence">
@@ -83,7 +83,7 @@ function Page({ e }: { e: Evidence }) {
       <section id="ranking">
         <h2>The FEMA score ranks past losses about as well as insurers' fire scores</h2>
         <p>The measure is the Gini coefficient. It asks whether the ZIP codes ranked highest had the most loss per dollar insured. Lines show a 90% range.</p>
-        <p><strong>This test looks back.</strong> FEMA's file is dated December 2025, after these losses, so it may contain hindsight. The insurers' scores came before them. Only the <a href="#frozen">frozen scores</a> can show how the ranking does on losses it hasn't seen.</p>
+        <p><strong>This test looks back.</strong> FEMA's file is dated December 2025, after these losses, so it may contain hindsight. The insurers' scores came before them. The <a href="#frozen">frozen scores</a> allow a fairer test on losses that the state hasn't published yet.</p>
         {e.ranking.map((p) => (
           <div key={p.period}>
             <h3>Losses in {p.period}</h3>
@@ -189,7 +189,7 @@ function Page({ e }: { e: Evidence }) {
 
       <section id="frozen">
         <h2>The scores are frozen, so later losses can prove them wrong</h2>
-        <p>The state's next file should add losses from 2024 and 2025. These scores were fixed on {longDate(meta.scoredOn)}, before that release. Anyone can compare the file with its fingerprint.</p>
+        <p>The state's next file should add losses from 2024 and 2025. These scores were fixed on {longDate(meta.scoredOn)}, before that release. Anyone can compare the file with its fingerprint. That test is fairer, not perfect: FEMA's file could already reflect some fires from those years.</p>
         <dl className="dates">
           <div><dt>File</dt><dd><a href="/data/scores_v2.json">scores_v2.json</a>, version {meta.version}</dd></div>
           <div><dt>SHA-256</dt><dd>{live.state === "failed" ? "The app couldn't check it. Reload the page to try again." : <code className="hash">{live.state === "ready" ? live.value.sha256 : "Loading…"}</code>}</dd></div>

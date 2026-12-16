@@ -5,7 +5,8 @@ export const MAX_BYTES = 2_000_000;
 export const TOO_LARGE = "The file is larger than 2 MB.";
 /** Far above any real ZIP code, and low enough that every total stays exact. */
 const MAX_AMOUNT = 1e12;
-const QUOTES = "the quotation marks don't match up.";
+const STRAY = "the quotation marks don't match up.";
+const OPEN = "a quotation mark isn't closed on the same line. Remove line breaks inside cells, then try again.";
 
 export interface ParsedPortfolio {
   rows: PortfolioRow[];
@@ -15,49 +16,55 @@ export interface ParsedPortfolio {
   notes: string[];
 }
 
-/** Split one line into cells. Returns null if a quotation mark is stray or never closed. */
-function splitLine(line: string, sep: string): string[] | null {
-  const cells: string[] = [];
-  let cell = "";
-  let state: "open" | "quoted" | "closed" = "open";
+interface Cell { text: string; quoted: boolean }
+
+/** Split one line into cells. Returns "stray" for a quotation mark in the wrong place, and "open" for one that never closes. */
+function splitLine(line: string, sep: string): Cell[] | "stray" | "open" {
+  const cells: Cell[] = [];
+  let text = "";
+  let state: "plain" | "quoted" | "closed" = "plain";
+  const end = () => {
+    cells.push({ text: text.trim(), quoted: state === "closed" });
+    text = "";
+    state = "plain";
+  };
   for (let i = 0; i < line.length; i++) {
     const c = line[i]!;
     if (state === "quoted") {
-      if (c !== '"') cell += c;
+      if (c !== '"') text += c;
       else if (line[i + 1] === '"') {
-        cell += '"';
+        text += '"';
         i++;
       } else state = "closed";
-    } else if (c === sep) {
-      cells.push(cell.trim());
-      cell = "";
-      state = "open";
-    } else if (c === '"') {
-      if (state === "closed" || cell.trim() !== "") return null;
-      cell = "";
+    } else if (c === sep) end();
+    else if (c === '"') {
+      if (state === "closed" || text.trim() !== "") return "stray";
+      text = "";
       state = "quoted";
-    } else if (state === "open") cell += c;
-    else if (c.trim() !== "") return null;
+    } else if (state === "plain") text += c;
+    else if (c.trim() !== "") return "stray";
   }
-  if (state === "quoted") return null;
-  cells.push(cell.trim());
+  if ((state as string) === "quoted") return "open";
+  end();
   return cells;
 }
 
+const cents = (v: number) => Math.round(v * 100) / 100;
 const clip = (s: string) => (s.length > 24 ? `${s.slice(0, 24)}…` : s);
 
 /** Read a portfolio CSV in the browser. Good rows are kept; each bad row gets a message that names it. */
 export function parsePortfolio(text: string): ParsedPortfolio {
   const fail = (message: string): ParsedPortfolio => ({ rows: [], errors: [message], notes: [] });
-  if (text.length > MAX_BYTES) return fail(TOO_LARGE);
+  if (new TextEncoder().encode(text).length > MAX_BYTES) return fail(TOO_LARGE);
   const lines = text.replace(/^﻿/, "").split(/\r\n|\r|\n/);
   const start = lines.findIndex((l) => l.trim() !== "");
   if (start < 0) return fail("The file is empty.");
 
   const first = lines[start]!;
   const sep = first.includes("\t") ? "\t" : first.includes(";") && !first.includes(",") ? ";" : ",";
-  const heads = splitLine(first, sep)?.map((h) => h.toLowerCase().replace(/[\s-]+/g, "_"));
-  if (!heads) return fail(`Row ${start + 1}: ${QUOTES}`);
+  const top = splitLine(first, sep);
+  if (typeof top === "string") return fail(`Row ${start + 1}: ${top === "open" ? OPEN : STRAY}`);
+  const heads = top.map((h) => h.text.toLowerCase().replace(/[\s-]+/g, "_"));
   const zipCol = heads.indexOf("zip");
   const valueCol = heads.indexOf("insured_value");
   if (zipCol < 0 || valueCol < 0) return fail(`Row ${start + 1}: the first row needs the headings "zip" and "insured_value".`);
@@ -72,16 +79,18 @@ export function parsePortfolio(text: string): ParsedPortfolio {
   const seen = new Map<string, { row: PortfolioRow; n: number }>();
   for (const { line, n } of body) {
     const cells = splitLine(line, sep);
-    if (!cells) {
-      out.errors.push(`Row ${n}: ${QUOTES}`);
+    // The lines after an open quote could be part of that cell, so none of the file can be trusted.
+    if (cells === "open") return fail(`Row ${n}: ${OPEN}`);
+    if (cells === "stray") {
+      out.errors.push(`Row ${n}: ${STRAY}`);
       continue;
     }
-    if (cells.slice(heads.length).some((c) => c !== "")) {
+    if (cells.slice(heads.length).some((c) => c.text !== "")) {
       out.errors.push(`Row ${n}: there are more values than headings. If an amount has commas, put quotes around it, such as "1,200,000".`);
       continue;
     }
-    const rawZip = cells[zipCol] ?? "";
-    const rawValue = cells[valueCol] ?? "";
+    const rawZip = cells[zipCol]?.text ?? "";
+    const rawValue = cells[valueCol]?.text ?? "";
     const zip = /^(\d{5})(-\d{4})?$/.exec(rawZip)?.[1];
     if (!zip) {
       out.errors.push(rawZip ? `Row ${n}: "${clip(rawZip)}" is not a five-digit ZIP code.` : `Row ${n}: the ZIP code is missing.`);
@@ -92,7 +101,7 @@ export function parsePortfolio(text: string): ParsedPortfolio {
       continue;
     }
     // With extra columns, an unquoted 1,200,000 becomes 1 here and 200 in the next cell.
-    if (sep === "," && /^\$?\s*\d{1,3}$/.test(rawValue) && /^\d{3}(\.\d+)?$/.test(cells[valueCol + 1] ?? "")) {
+    if (sep === "," && !cells[valueCol]!.quoted && /^\$?\s*\d{1,3}$/.test(rawValue) && /^\d{3}(\.\d+)?$/.test(cells[valueCol + 1]?.text ?? "")) {
       out.errors.push(`Row ${n}: the amount looks split by its commas. Put quotes around it, such as "1,200,000".`);
       continue;
     }
@@ -121,11 +130,11 @@ export function parsePortfolio(text: string): ParsedPortfolio {
       continue;
     }
     if (before) {
-      before.row.insuredValue += insuredValue;
+      before.row.insuredValue = cents(before.row.insuredValue + insuredValue);
       out.notes.push(`Row ${n}: ${zip} is already in row ${before.n}, so the two values were added together.`);
       continue;
     }
-    const row = { zip, insuredValue };
+    const row = { zip, insuredValue: cents(insuredValue) };
     seen.set(zip, { row, n });
     out.rows.push(row);
   }
