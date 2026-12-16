@@ -1,0 +1,84 @@
+import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
+import { Link, Route, Switch, useLocation, useRoute } from "wouter";
+import { DataProvider } from "./data";
+import { PortfolioPage } from "./PortfolioPage";
+import { ZipPage } from "./ZipPage";
+
+const FiresPage = lazy(() => import("./FiresPage"));
+const EvidencePage = lazy(() => import("./EvidencePage"));
+
+function NavLink({ href, children }: { href: string; children: ReactNode }) {
+  const [active] = useRoute(href);
+  return <Link href={href} aria-current={active ? "page" : undefined}>{children}</Link>;
+}
+
+function ZipLookup() {
+  const [, go] = useLocation();
+  const [zip, setZip] = useState("");
+  const [error, setError] = useState(false);
+  return (
+    <form className="lookup" role="search" onSubmit={(e) => {
+      e.preventDefault();
+      const code = zip.trim();
+      setError(!/^\d{5}$/.test(code));
+      if (!/^\d{5}$/.test(code)) return;
+      setZip("");
+      go(`/zip/${code}`);
+    }}>
+      <label htmlFor="lookup-zip">Look up a ZIP code</label>
+      <input id="lookup-zip" inputMode="numeric" autoComplete="off" maxLength={10} placeholder="95969" value={zip}
+        aria-invalid={error} aria-describedby={error ? "lookup-error" : undefined}
+        onChange={(e) => { setZip(e.target.value); setError(false); }} />
+      <button type="submit">Open</button>
+      {error && <span id="lookup-error" role="alert">Enter five digits.</span>}
+    </form>
+  );
+}
+
+/** Move to the top and to the main heading after each page change. */
+function PageChange() {
+  const [path] = useLocation();
+  useEffect(() => {
+    if (window.location.hash) return;
+    window.scrollTo(0, 0);
+  }, [path]);
+  return null;
+}
+
+export function App() {
+  return (
+    <>
+      <a className="skip" href="#main">Skip to the page</a>
+      <header className="top">
+        <Link href="/" className="mark">FireRisk Intel</Link>
+        <nav aria-label="Pages">
+          <NavLink href="/">Portfolio check</NavLink>
+          <NavLink href="/fires">Live fires</NavLink>
+          <NavLink href="/evidence">Evidence</NavLink>
+        </nav>
+        <ZipLookup />
+      </header>
+      <PageChange />
+      <DataProvider>
+        <Suspense fallback={<main className="page" aria-busy="true"><p className="quiet">Loading…</p></main>}>
+          <Switch>
+            <Route path="/"><PortfolioPage /></Route>
+            <Route path="/zip/:zip">{(p) => <ZipPage key={p.zip} zip={p.zip} />}</Route>
+            <Route path="/fires"><FiresPage /></Route>
+            <Route path="/evidence"><EvidencePage /></Route>
+            <Route>
+              <main id="main" className="page">
+                <h1>There is no page at this address</h1>
+                <p><Link href="/">Go to the portfolio check</Link></p>
+              </main>
+            </Route>
+          </Switch>
+        </Suspense>
+      </DataProvider>
+      <footer className="foot">
+        <p>A screening tool built on public data. It isn't a rating tool, and it doesn't predict whether a house will burn.</p>
+        <p>Version 2 is solo work by Corbett Austin, built with AI tools. Version 1 was a five-person class project in May 2026.</p>
+      </footer>
+    </>
+  );
+}
