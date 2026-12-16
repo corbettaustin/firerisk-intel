@@ -28,4 +28,4 @@ Run `npm run freeze:check`. Or compare the hash with your own tool:
 4. Compute loss per $1,000 insured for each band.
 5. Publish the result, whether it passes or fails. The pass mark is a Gini at or above the insurers' score.
 
-The date rests on this repository's commit history and on your trust in it. The hash proves what the file said. It doesn't prove when I wrote it.
+Publishing this repository before the state's next release is what lets other people check the date. The hash shows that the file hasn't changed. It doesn't show when I wrote it.

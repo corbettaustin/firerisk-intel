@@ -112,6 +112,7 @@ table { border-collapse: collapse; }
 .zips .insuredValue { text-align: right; }
 .zips td.zip a { font-weight: 600; display: inline-block; padding: 0.15rem 0; }
 .zips tbody tr:hover { background: var(--wash); }
+.zips .county { white-space: nowrap; }
 .zips td.reason { color: var(--soft); }
 
 /* ZIP page */

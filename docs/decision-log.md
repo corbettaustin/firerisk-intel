@@ -1,0 +1,59 @@
+# Decision log
+
+All of these decisions were made on Dec 16, 2026. The first five also appear in the app.
+
+## 1. Score ZIP codes, not houses
+
+- **Options:** house score, ZIP code score, or both.
+- **Evidence:** a house model looked accurate, at 0.901 on a scale where 1 is perfect and 0.5 is a coin flip. Inspectors often couldn't identify materials after a house burned, so the value "unknown" gave the answer away. With complete records only, accuracy fell to between 0.659 and 0.69.
+- **Cost:** one ZIP code can hold both low-risk and high-risk streets. The app shows the range of bands inside each ZIP code.
+
+## 2. Don't set a price
+
+- **Options:** premium multiplier, expected-loss benchmark, or no price.
+- **Evidence:** 37% of all catastrophe loss comes from one ZIP code, and 68% comes from one year. Six years can't support a rate. A real rate needs an actuary and a state filing.
+- **Cost:** version 1's customer wanted help with pricing. This version answers a smaller question.
+
+## 3. Leave satellite data out of the score
+
+- **Options:** satellite score, FEMA plus satellite, or FEMA alone.
+- **Evidence:** adding detections gave a small gain in one period that could be chance, and a worse ranking in the other.
+- **Cost:** the score doesn't react to recent fires.
+
+## 4. Cut the fire alert, and keep the feed as context
+
+- **Options:** alert, labeled context, or no feed.
+- **Evidence:** I set the pass mark first, at 70% of home-destroying fires flagged six hours before peak growth. The replay of 2018 to 2021 fires caught 27%.
+- **Cost:** a visitor may still read the map as a warning. The page says "Context, not an alert" at the top.
+
+## 5. Don't let the AI write numbers
+
+- **Options:** AI writes freely, AI writes and a checker compares, or the app fills in every number.
+- **Reason:** a checker can miss a wrong figure. The AI writes placeholders, and the app rejects any draft with a digit or a number word.
+- **Cost:** the AI can't compare two figures, so its sentences are plainer.
+
+## 6. Keep the band cutoffs after two tests failed
+
+- **Options:** move the cutoffs until the tests pass, or keep them and show the failures.
+- **Reason:** cutoffs tuned to a few large fires would fit the past and say little about the next one.
+- **Cost:** Paradise, the largest loss in the file, says "Check" and not "Refer."
+
+## 7. Say "Can't score" when data is missing
+
+- **Options:** show the lowest band, estimate from neighbors, or refer to a person.
+- **Evidence:** an earlier house-risk prototype returned "Low" for a point in the Pacific Ocean. The 340 ZIP codes without a score hold 0.02% of insured value, so a manual review costs little.
+
+## 8. Use a template when the AI isn't available
+
+- **Options:** show an error, or write a standard memo.
+- **Reason:** the app has to work without a key. A label on each memo says whether the AI or the template wrote it.
+
+## 9. Freeze the scores
+
+- **Options:** update the scores as data arrives, or fix them now.
+- **Reason:** scores published before the state's next release can't have seen its losses. That is the fairest test available.
+
+## 10. Leave one rule unused
+
+- **Finding:** the "Check" action also covers a ZIP code in band 1 or 2 with parts in band 4 or 5. No ZIP code in this file meets that condition.
+- **Decision:** keep the rule, because it was fixed before the build and a new FEMA file could trigger it.
