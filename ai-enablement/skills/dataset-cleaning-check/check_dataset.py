@@ -1,4 +1,5 @@
 """Check CSV files before anyone uses them. Needs pandas. It reads files and changes nothing.
+Source: new in Dec 2026, written for the rebuilt dataset-cleaning-check skill.
 
 python check_dataset.py a.csv b.csv --date acq_date --bounds latitude=32.5:42 --expect-rows 1000
 """
@@ -23,35 +24,37 @@ def main():
     problems, seen, spans, total = [], {}, {}, 0
 
     for path in args.files:
+        name = path.name if path.name not in seen else str(path)
         d = pd.read_csv(path, low_memory=False)
         total += len(d)
-        print(f"{path.name}: {rows(len(d))}")
+        print(f"{name}: {rows(len(d))}")
+        d = d[sorted(d.columns)]  # A copy with its columns in another order is still a copy.
         keys = pd.util.hash_pandas_object(d.astype(str), index=False)
         repeated = int(keys.duplicated().sum())
         if repeated:
-            problems.append(f"{path.name} has {repeated:,} repeated row{'' if repeated == 1 else 's'}")
+            problems.append(f"{name} has {repeated:,} repeated row{'' if repeated == 1 else 's'}")
         for other, known in seen.items():
             shared = int(keys.isin(known).sum())
             if shared:
-                problems.append(f"{path.name} shares {shared:,} of its {len(d):,} rows with {other}")
-        seen[path.name] = set(keys)
+                problems.append(f"{name} shares {shared:,} of its {len(d):,} rows with {other}")
+        seen[name] = set(keys)
         for rule in args.bounds:
             column, limits = rule.split("=", 1)
             low, high = map(float, limits.split(":"))
             values = pd.to_numeric(d[column], errors="coerce")
             blank, outside = int(values.isna().sum()), int(((values < low) | (values > high)).sum())
             if blank:
-                problems.append(f"{path.name} has {rows(blank)} without a number in {column}")
+                problems.append(f"{name} has {rows(blank)} without a number in {column}")
             if outside:
-                problems.append(f"{path.name} has {rows(outside)} outside {column} {low:g} to {high:g}")
+                problems.append(f"{name} has {rows(outside)} outside {column} {low:g} to {high:g}")
         if args.date:
             dates = pd.to_datetime(d[args.date], errors="coerce")
             if dates.isna().any():
-                problems.append(f"{path.name} has {rows(int(dates.isna().sum()))} without a readable date")
+                problems.append(f"{name} has {rows(int(dates.isna().sum()))} without a readable date")
             for other, (start, end) in spans.items():
                 if dates.min() <= end and start <= dates.max():
-                    problems.append(f"{path.name} and {other}: dates overlap")
-            spans[path.name] = (dates.min(), dates.max())
+                    problems.append(f"{name} and {other}: dates overlap")
+            spans[name] = (dates.min(), dates.max())
 
     print(f"Total: {rows(total)}")
     if args.expect_rows is not None and total != args.expect_rows:

@@ -16,7 +16,7 @@ if (mode === "saved") {
   const square = [[[-122.05, 38.95], [-121.95, 38.95], [-121.95, 39.05], [-122.05, 39.05], [-122.05, 38.95]]];
   const pass = `${new Date().toISOString().slice(0, 10)}T00:00:00`;
   writeFileSync(join(cache, "fires.json"), JSON.stringify({
-    fetchedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(), lastPass: pass,
+    fetchedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(), lastPass: pass, unreadable: 0,
     fires: [{ id: "made-up-fire", pass, areaSqKm: 12, geometry: { type: "Polygon", coordinates: square } }],
   }));
 }

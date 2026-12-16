@@ -1,4 +1,4 @@
-from firerisk.reasons import build_reasons, money, short_reason
+from firerisk.reasons import build_reasons, money, one_decimal, short_reason
 
 
 def row(**kw):
@@ -12,6 +12,11 @@ def test_money_rounds_for_reading():
     assert money(772_400_000) == "$772 million"
     assert money(4_310_000) == "$4.3 million"
     assert money(25_300) == "$25,300"
+
+
+def test_scores_round_the_way_the_app_rounds():
+    # JavaScript's toFixed rounds an exact half up. Python's format rounds it to the even digit.
+    assert [one_decimal(v) for v in (0.25, 0.35, 2.25, 1.05, 3)] == ["0.3", "0.3", "2.3", "1.1", "3.0"]
 
 
 def test_main_reason_states_the_rank():

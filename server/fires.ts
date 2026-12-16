@@ -8,7 +8,7 @@ const DAY = 86_400_000;
 const FRESH_FOR = 30 * 60_000;
 const RETRY_AFTER = 60_000;
 const PAGE = 200;
-const MAX_PAGES = 15;
+const MAX_PAGES = 50;
 
 interface Options {
   fetch?: typeof fetch;
@@ -19,11 +19,32 @@ interface Options {
 }
 
 interface FeedRecord {
-  geometry: Area | null;
-  properties: { fireid: number; t: string; farea: number };
+  geometry: Area;
+  properties: { fireid: number | string; t: string; farea: number };
 }
 
-interface Saved { fetchedAt: string; lastPass: string | null; fires: Fire[] }
+type Saved = Pick<FireResponse, "lastPass" | "unreadable" | "fires"> & { fetchedAt: string };
+
+const isPoint = (p: unknown) => Array.isArray(p) && p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]);
+const isPolygon = (rings: unknown) => Array.isArray(rings) && rings.length > 0 && rings.every((r) => Array.isArray(r) && r.length >= 4 && r.every(isPoint));
+const isPass = (t: unknown) => typeof t === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(t) && !Number.isNaN(Date.parse(t));
+
+/** True if the map can draw this outline. One bad outline would otherwise break the whole page. */
+function isArea(g: unknown): g is Area {
+  const { type, coordinates: c } = (g ?? {}) as { type?: unknown; coordinates?: unknown };
+  return type === "Polygon" ? isPolygon(c) : type === "MultiPolygon" && Array.isArray(c) && c.length > 0 && c.every(isPolygon);
+}
+
+function isRecord(r: unknown): r is FeedRecord {
+  const { geometry, properties: p } = (r ?? {}) as Partial<FeedRecord>;
+  return isArea(geometry) && (typeof p?.fireid === "number" || typeof p?.fireid === "string") && isPass(p.t) && Number.isFinite(p.farea);
+}
+
+function isSaved(v: unknown): v is Saved {
+  const s = (v ?? {}) as Partial<Saved>;
+  return Array.isArray(s.fires) && !Number.isNaN(Date.parse(s.fetchedAt ?? "")) && typeof s.unreadable === "number" && (s.lastPass === null || isPass(s.lastPass)) &&
+    s.fires.every((f) => typeof f?.id === "string" && isPass(f.pass) && Number.isFinite(f.areaSqKm) && isArea(f.geometry));
+}
 
 const round = (c: unknown): unknown =>
   Array.isArray(c) ? c.map(round) : typeof c === "number" ? Math.round(c * 1e4) / 1e4 : c;
@@ -60,43 +81,47 @@ export class FireFeed {
         console.warn(`NASA feed call failed: ${e instanceof Error ? e.message : "unknown error"}`);
       }
     }
-    return this.saved ? { state: "saved", ...this.saved } : { state: "unavailable", fetchedAt: null, lastPass: null, fires: [] };
+    return this.saved ? { state: "saved", ...this.saved } : { state: "unavailable", fetchedAt: null, lastPass: null, unreadable: 0, fires: [] };
   }
 
   private async fetchAll(now: number): Promise<Saved> {
     const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d+Z$/, "Z");
     // NASA stamps passes in local time without a zone, so the window runs one day past now.
     const range = `${iso(now - 7 * DAY)}/${iso(now + DAY)}`;
-    const records: FeedRecord[] = [];
-    for (let i = 0; i < MAX_PAGES; i++) {
+    const records: unknown[] = [];
+    for (let i = 0; ; i++) {
+      // A partial list could hide a fire, so anything short of the full list counts as a failed call.
+      if (i === MAX_PAGES) throw new Error("reply has more pages than the app reads");
       const url = new URL(this.o.url);
       url.search = new URLSearchParams({
         bbox: CALIFORNIA_BOX, datetime: range, sortby: "-t", simplify: "0.001", limit: String(PAGE), offset: String(records.length), f: "geojson",
       }).toString();
       const res = await this.o.fetch(url, { signal: AbortSignal.timeout(this.o.timeoutMs), headers: { accept: "application/geo+json" } });
       if (!res.ok) throw new Error(`status ${res.status}`);
-      const body = (await res.json()) as { features?: FeedRecord[]; numberMatched?: number };
+      const body = (await res.json()) as { features?: unknown[]; numberMatched?: number };
       if (!Array.isArray(body.features)) throw new Error("reply has no features list");
       records.push(...body.features);
-      if (body.features.length === 0 || records.length >= (body.numberMatched ?? 0)) break;
+      const got = body.features.length;
+      if (body.numberMatched === undefined ? got < PAGE : records.length >= body.numberMatched) break;
+      if (got === 0) throw new Error(`reply stopped at ${records.length} of ${body.numberMatched} records`);
     }
     const latest = new Map<string, Fire>();
-    for (const { geometry, properties: p } of records) {
-      if (!geometry || (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon")) continue;
+    const readable = records.filter(isRecord);
+    for (const { geometry, properties: p } of readable) {
       const id = String(p.fireid);
       if ((latest.get(id)?.pass ?? "") >= p.t) continue;
       latest.set(id, { id, pass: p.t, areaSqKm: Math.round(p.farea * 10) / 10, geometry: { ...geometry, coordinates: round(geometry.coordinates) } as Area });
     }
     const fires = [...latest.values()].sort((a, b) => b.pass.localeCompare(a.pass) || b.areaSqKm - a.areaSqKm);
-    return { fetchedAt: new Date(now).toISOString(), lastPass: fires[0]?.pass ?? null, fires };
+    return { fetchedAt: new Date(now).toISOString(), lastPass: fires[0]?.pass ?? null, unreadable: records.length - readable.length, fires };
   }
 
   private async readFile() {
     if (this.loadedFile || !this.o.cacheFile) return;
     this.loadedFile = true;
     try {
-      const s = JSON.parse(await readFile(this.o.cacheFile, "utf8")) as Saved;
-      if (Array.isArray(s.fires) && !Number.isNaN(Date.parse(s.fetchedAt))) this.saved = s;
+      const s: unknown = JSON.parse(await readFile(this.o.cacheFile, "utf8"));
+      if (isSaved(s)) this.saved = s;
     } catch {
       // No saved result yet.
     }

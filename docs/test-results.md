@@ -51,7 +51,7 @@ The 20 ZIP codes cover all five bands and four without a score. The memos are in
 
 ## Browser checks
 
-I used the running app at 1280 px and 375 px wide.
+I used the running app at 1280 px and 375 px wide. I did these checks by hand, so there is no results file for them.
 
 | Case | Result |
 |---|---|
@@ -69,14 +69,40 @@ To repeat the feed cases, build the app and run `npm run try:feed -- down`, `emp
 
 Problems found this way and fixed: after an update, a returning visitor's browser mixed old data with new code and showed a blank page, pages returned an error when the project sat in a folder with a dot in its name, negative amounts showed as "$-257,650," and a screen reader would have heard "0 fires" while the feed was down.
 
-## Independent review
+## Independent reviews
 
-A second AI agent, which hadn't seen the build, reviewed the finished branch. It found no critical bugs and these problems, all fixed:
+Two AI reviewers that hadn't seen the build checked the finished branch. Neither is a human review.
+
+### First review, by a second Claude agent
+
+It found no critical bugs and these problems:
 
 - The ranking text counted ties as lower, so it overstated the rank of 205 ZIP codes. I corrected the file and froze it again.
 - A pasted amount such as `$1,200,000` without quotes loaded as $1. The app now refuses the row and says why.
-- The memo checks let through number words such as "tenfold," advice to insurers, and a loss labeled as premium.
+- The memo checks let through number words such as "tenfold," advice to insurers, and a loss labeled as premium. My first fix was incomplete, as the next review shows.
 - The app's text left out results that mattered, such as a better score for the house model and the weight of one fire in the replay.
+
+### Second review, by OpenAI Codex
+
+Codex recomputed the scores from the source files and matched every expected-loss rate, yearly total, and action. It found no critical bugs, 12 important problems, and 10 minor ones. I checked each one against the code.
+
+Fixed:
+
+- Two ZIP codes were in band 5 while two others with the same rate were in band 4. The neighborhood range was also too wide for 39 ZIP codes. I froze the scores again as [version 2.0.2](frozen-scores.md).
+- Some broken CSV rows loaded with the wrong amount, such as an unquoted `1,200,000` in a file with extra columns.
+- The memo checks still let through advice such as "Bind coverage immediately." The AI now writes only the explanation. The app writes the band, the action, and the next step.
+- The hourly memo limit reset at midnight UTC.
+- A partial reply from NASA counted as a full one, and one broken fire outline could blank the page.
+- The app called 2021 to 2023 losses "later losses," although FEMA's file is newer than they are. The text now says that the test looks back.
+- Two passes on the Evidence page were typed in. Each verdict now comes from the results.
+- The README named a Node version that is too old for the test tools.
+- Smaller fixes cover negative bars in the loss chart, rounding, upload messages, privacy wording, and states where the server doesn't answer.
+
+Not changed:
+
+- **Random order for ties.** The historical ranking test puts tied ZIP codes in random order. Codex averaged the ties and got -0.457 for recent losses, where the test shows -0.44. I kept the original result, and the page explains the ties.
+- **Strict memo checks.** They reject some correct sentences. The app then uses the template, which is the safer mistake.
+- **My name in the credits.** Codex flagged it as personal information. I want it there.
 
 ## Clean clone test
 
@@ -85,15 +111,15 @@ I split `firerisk-intel/` into its own repository, cloned it into an empty folde
 | Step | Result |
 |---|---|
 | `npm ci` | No known vulnerabilities |
-| `npm test` | 139 of 139 pass |
+| `npm test` | 183 of 183 pass |
 | `npm run build`, then `npm start` | The app starts and the home page loads |
 | `npm run freeze:check` | The hash matches |
-| `python -m pytest pipeline/tests` | 38 pass. 3 are skipped, because they need the raw downloads. |
+| `python -m pytest pipeline/tests` | 46 pass. 3 are skipped, because they need the raw downloads. |
 
 ## Not tested
 
 - Whether Replit passes each visitor's address to the app. If it doesn't, all visitors share one memo limit.
-- Replit. The configuration follows its documentation and hasn't been run there. The documentation shows the `nodejs-20` module and doesn't mention `nodejs-22`, which this project uses. If Replit rejects it, change that line in `.replit`.
+- Replit. The configuration follows its documentation and hasn't been run there. The documentation shows the `nodejs-20` module and doesn't mention `nodejs-22`, which this project uses. If Replit rejects it, change that line in `.replit`. The app needs Node 20.19 or later to run. Its tests need a newer one.
 - The AI memo with a real key.
 - Safari, Firefox, and a real screen reader.
 - Any underwriter's reaction.

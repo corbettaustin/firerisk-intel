@@ -23,6 +23,11 @@ def roll_up(rel, tracts):
     return z
 
 
+def published(rate):
+    """Loss per $1,000 of building value, to six significant digits. Every rank uses these digits, so ties stay ties."""
+    return float(f"{rate * 1000:.6g}")
+
+
 def percentile(rates):
     return rates.rank(pct=True, method="average")
 
@@ -58,7 +63,9 @@ def tract_spread(rel, tracts, zips):
 def band_of(values, scored_rates):
     """Band that a tract rate would get if it were a ZIP."""
     edges = np.sort(scored_rates.values)
-    pct = np.searchsorted(edges, values, side="right") / len(edges)
+    below, upto = (np.searchsorted(edges, values, side=s) for s in ("left", "right"))
+    # A tie takes the average rank, as in percentile().
+    pct = np.where(upto > below, (below + 1 + upto) / 2, upto) / len(edges)
     return pd.cut(pct, CUTS, labels=LABELS, include_lowest=True).astype(int)
 
 

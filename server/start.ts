@@ -16,7 +16,7 @@ export function start(pages: (app: Express) => void) {
   const env = process.env;
   const generate = memoWriter(env);
   const feed = new FireFeed({ cacheFile: join(env.CACHE_DIR || join(root, ".cache"), "fires.json"), url: env.FIRE_FEED_URL || undefined });
-  const app = createApp({ root, feed, generate, pages, trustProxy: Boolean(env.REPL_ID || env.TRUST_PROXY) });
+  const app = createApp({ root, feed, generate, pages, trustProxy: Boolean(env.REPL_ID) || env.TRUST_PROXY === "true" });
   const port = Number(env.PORT) || 5000;
   app.listen(port, "0.0.0.0", (err?: Error) => {
     if (err) throw err;

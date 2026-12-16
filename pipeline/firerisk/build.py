@@ -15,7 +15,7 @@ from .reasons import build_reasons, short_reason
 from .sources import FIELD_SOURCES
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 SCORED_ON = "2026-12-16"
 YEARS = range(2018, 2024)
 EXPECTED = {"insured": 2105, "scored": 1765, "cantScore": 340}
@@ -39,11 +39,6 @@ def read_tracts(raw):
     return pd.DataFrame({"tract": t.TRACTFIPS, "eal": t.WFIR_EALB, "building_value": t.BUILDVALUE})
 
 
-def published_rate(rate):
-    """Loss per $1,000 of building value, to six significant digits."""
-    return float(f"{rate * 1000:.6g}")
-
-
 def build_frame(raw):
     """One row per ZIP with insured value, plus the homeowner records behind it."""
     records = cdi.read_records(raw / "cdi_loss.xlsx")
@@ -53,16 +48,14 @@ def build_frame(raw):
     df["county"] = home.groupby("ZIP Code").County.first().where(lambda s: s != "z No County")
 
     rel, tracts = read_relationship(raw), read_tracts(raw)
-    df["rate"] = score.roll_up(rel, tracts).rate.reindex(df.index)
-    scored = df.rate.dropna()
     # Rank on the published digits. ZIPs inside one tract share a rate, and float noise would split the tie.
-    df["below"] = score.share_below(scored.map(published_rate)).reindex(df.index)
+    df["rate"] = score.roll_up(rel, tracts).rate.reindex(df.index).map(score.published, na_action="ignore")
+    scored = df.rate.dropna()
+    df["below"] = score.share_below(scored).reindex(df.index)
     df["band"] = score.assign_bands(scored).reindex(df.index)
     spread = score.tract_spread(rel, tracts, set(scored.index)).reindex(scored.index)
-    low = pd.Series(score.band_of(spread.low.values, scored), index=scored.index)
-    high = pd.Series(score.band_of(spread.high.values, scored), index=scored.index)
-    df["bandLow"] = pd.concat([low, df.band.dropna()], axis=1).min(axis=1).reindex(df.index)
-    df["bandHigh"] = pd.concat([high, df.band.dropna()], axis=1).max(axis=1).reindex(df.index)
+    for field, rates in (("bandLow", spread.low), ("bandHigh", spread.high)):
+        df[field] = pd.Series(score.band_of(rates.map(score.published).values, scored), index=scored.index).reindex(df.index)
 
     df["insurerFireScore"] = cdi.insurer_fire_score(records, 2020).reindex(df.index)
     df["insurerBand"] = score.assign_bands(df.insurerFireScore.dropna()).reindex(df.index)
@@ -85,7 +78,7 @@ def to_rows(home, df):
             "zip": z,
             "county": None if pd.isna(r.county) else r.county,
             "status": "scored" if scored else "cant_score",
-            "rate": published_rate(r.rate) if scored else None,
+            "rate": float(r.rate) if scored else None,
             "percentile": float(r.below) if scored else None,
             "band": band, "bandLow": _int(r.bandLow), "bandHigh": high,
             "action": score.action_for(band, high),
@@ -107,7 +100,7 @@ def build_scores(raw, frame=None):
     _, home, df = frame or build_frame(raw)
     counts = {"insured": len(df), "scored": int(df.rate.notna().sum()), "cantScore": int(df.rate.isna().sum())}
     assert counts == EXPECTED, f"Counts changed, so stop and investigate: {counts}"
-    cutoffs = [round(1000 * float(df.rate[df.band == k].max()), 4) for k in range(1, 5)]
+    cutoffs = [float(df.rate[df.band == k].max()) for k in range(1, 5)]
     return {
         "meta": {
             "name": "FireRisk Intel ZIP code bands", "version": VERSION, "scoredOn": SCORED_ON, "counts": counts,
@@ -146,7 +139,7 @@ def main():
     write_json(data / "sample_portfolio.json", portfolio.sample(scores["zips"]))
     write_json(data / "zip_shapes.json", shapes.simplified(raw / "z.zip", set(df.index)), per_line="features")
 
-    evidence.write_build_results(ROOT / "evidence" / "RESULTS_13_build.txt", home, df, scores)
+    evidence.write_build_results(ROOT / "evidence" / "RESULTS_13_build.txt", home, df, scores, published, loaded)
     write_json(data / "evidence.json", evidence.collect(ROOT / "evidence"))
     print("Built", scores["meta"]["counts"])
 

@@ -1,13 +1,19 @@
 """Write two to four plain reasons for each ZIP from fixed rules. No model or AI is involved."""
+from decimal import ROUND_HALF_UP, Decimal
+
+
+def one_decimal(v):
+    """Round an exact half up, as JavaScript's toFixed does, so this text and the app show the same digit."""
+    return str(Decimal(v).quantize(Decimal("0.1"), ROUND_HALF_UP))
 
 
 def money(v):
     if v >= 1e9:
-        return f"${v / 1e9:.1f} billion"
+        return f"${one_decimal(v / 1e9)} billion"
     if v >= 1e8:
         return f"${v / 1e6:.0f} million"
     if v >= 1e6:
-        return f"${v / 1e6:.1f} million"
+        return f"${one_decimal(v / 1e6)} million"
     return f"${v:,.0f}"
 
 
@@ -46,7 +52,7 @@ def _insurers(r):
     if r["status"] == "cant_score" or r["insurerBand"] is None or abs(r["insurerBand"] - r["band"]) < 2:
         return None
     side = "higher" if r["insurerBand"] > r["band"] else "lower"
-    return (f"Insurers' own average fire score in 2020 was {r['insurerFireScore']:.1f} out of 4, "
+    return (f"Insurers' own average fire score in 2020 was {one_decimal(r['insurerFireScore'])} out of 4, "
             f"which ranks {side} than this band suggests.")
 
 

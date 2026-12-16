@@ -42,7 +42,7 @@ def test_actions_follow_the_rule_everywhere(scores):
     for z in scores["zips"]:
         if z["status"] != "scored":
             continue
-        assert 1 <= z["bandLow"] <= z["band"] <= z["bandHigh"] <= 5
+        assert 1 <= z["bandLow"] <= z["bandHigh"] <= 5
         want = "Refer" if z["band"] >= 4 else "Check" if z["band"] == 3 or z["bandHigh"] >= 4 else "Standard"
         assert z["action"] == want, z["zip"]
 
@@ -95,6 +95,27 @@ def test_every_evidence_number_appears_in_its_results_file(root):
         text = (root / "evidence" / leaf["file"]).read_text(encoding="utf-8")
         assert leaf["quote"] in text, path
         assert leaf["v"] in leaf["quote"], path
+
+
+def test_zips_with_the_same_rate_share_a_band(scores):
+    bands = collections.defaultdict(set)
+    for z in scores["zips"]:
+        if z["status"] == "scored":
+            bands[z["rate"]].add(z["band"])
+    assert [r for r, b in bands.items() if len(b) > 1] == []
+
+
+def test_published_cutoffs_reproduce_every_band(scores):
+    tops = scores["meta"]["bandTopRates"]
+    for z in scores["zips"]:
+        if z["status"] == "scored":
+            assert z["band"] == bisect.bisect_left(tops, z["rate"]) + 1, z["zip"]
+
+
+def test_neighborhood_range_is_not_stretched_to_the_zip_band(scores):
+    by_zip = {z["zip"]: z for z in scores["zips"]}
+    assert (by_zip["91008"]["bandLow"], by_zip["91008"]["bandHigh"]) == (5, 5)
+    assert (by_zip["91761"]["bandLow"], by_zip["91761"]["bandHigh"]) == (1, 2)
 
 
 def test_rank_text_is_true_for_every_zip(scores):

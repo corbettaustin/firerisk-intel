@@ -21,6 +21,18 @@
   "file": "RESULTS_13_build.txt",
   "quote": "Share of insured value that can't be scored: 0.02%"
  },
+ "totals": {
+  "equal": {
+   "v": "70",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Loaded totals that equal the state's published totals: 70 of 70"
+  },
+  "compared": {
+   "v": "70",
+   "file": "RESULTS_13_build.txt",
+   "quote": "Loaded totals that equal the state's published totals: 70 of 70"
+  }
+ },
  "ranking": [
   {
    "period": "2021 to 2023",
@@ -148,27 +160,27 @@
     {
      "v": "0.009",
      "file": "RESULTS_13_build.txt",
-     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.783 $1.009"
     },
     {
      "v": "0.039",
      "file": "RESULTS_13_build.txt",
-     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.783 $1.009"
     },
     {
      "v": "0.670",
      "file": "RESULTS_13_build.txt",
-     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.783 $1.009"
     },
     {
-     "v": "0.784",
+     "v": "0.783",
      "file": "RESULTS_13_build.txt",
-     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.783 $1.009"
     },
     {
      "v": "1.009",
      "file": "RESULTS_13_build.txt",
-     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009"
+     "quote": "Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.783 $1.009"
     }
    ]
   },
@@ -261,27 +273,27 @@
      {
       "v": "0.009",
       "file": "RESULTS_13_build.txt",
-      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.630 $1.009 | order breaks"
      },
      {
       "v": "0.039",
       "file": "RESULTS_13_build.txt",
-      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.630 $1.009 | order breaks"
      },
      {
       "v": "0.670",
       "file": "RESULTS_13_build.txt",
-      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.630 $1.009 | order breaks"
      },
      {
-      "v": "0.631",
+      "v": "0.630",
       "file": "RESULTS_13_build.txt",
-      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.630 $1.009 | order breaks"
      },
      {
       "v": "1.009",
       "file": "RESULTS_13_build.txt",
-      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks"
+      "quote": "Without 95954 (Butte): $0.009 $0.039 $0.670 $0.630 $1.009 | order breaks"
      }
     ]
    }

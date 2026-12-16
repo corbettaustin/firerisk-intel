@@ -1,4 +1,4 @@
-import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { Link, Route, Switch, useLocation, useRoute } from "wouter";
 import { DataProvider } from "./data";
 import { PortfolioPage } from "./PortfolioPage";
@@ -52,7 +52,26 @@ function PageChange() {
   return null;
 }
 
+/** Shows a message if a page breaks, so a visitor never gets a blank screen. A new address tries again. */
+class PageGuard extends Component<{ path: string; children: ReactNode }, { brokenAt: string | null }> {
+  state = { brokenAt: null as string | null };
+  componentDidCatch() {
+    this.setState({ brokenAt: this.props.path });
+  }
+  static getDerivedStateFromError() {
+    return { brokenAt: "" };
+  }
+  componentDidUpdate(before: { path: string }) {
+    if (before.path !== this.props.path && this.state.brokenAt !== null) this.setState({ brokenAt: null });
+  }
+  render() {
+    if (this.state.brokenAt === null) return this.props.children;
+    return <div className="page"><h1>This page ran into a problem</h1><p>Reload it, or <Link href="/">go to the portfolio check</Link>.</p></div>;
+  }
+}
+
 export function App() {
+  const [path] = useLocation();
   return (
     <>
       <a className="skip" href="#main">Skip to the page</a>
@@ -67,6 +86,7 @@ export function App() {
       </header>
       <PageChange />
       <main id="main" tabIndex={-1}>
+      <PageGuard path={path}>
       <DataProvider>
         <Suspense fallback={<div className="page" aria-busy="true"><p className="quiet">Loading…</p></div>}>
           <Switch>
@@ -83,6 +103,7 @@ export function App() {
           </Switch>
         </Suspense>
       </DataProvider>
+      </PageGuard>
       </main>
       <footer className="foot">
         <p>A screening tool built on public data. It isn't a rating tool, and it doesn't predict whether a house will burn.</p>

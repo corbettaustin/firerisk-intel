@@ -67,6 +67,43 @@ describe("parsePortfolio", () => {
     expect(r.errors).toHaveLength(2);
   });
 
+  it("refuses a split amount even when extra headings give the pieces a place", () => {
+    const r = parsePortfolio("zip,insured_value,note,source\n95969,1,200,000\n90265,$2,500,000.50,x\n90210,700000,corner lot,agent");
+    expect(r.rows).toEqual([{ zip: "90210", insuredValue: 700000 }]);
+    expect(r.errors).toHaveLength(2);
+    expect(r.errors[0]).toBe('Row 2: the amount looks split by its commas. Put quotes around it, such as "1,200,000".');
+  });
+
+  it.each(['95969,"1,200,000', '95969,12"34"', '95969,"12"34'])("refuses stray or unclosed quotes: %s", (row) => {
+    const r = parsePortfolio(`zip,insured_value\n${row}\n90210,700`);
+    expect(r.rows).toEqual([{ zip: "90210", insuredValue: 700 }]);
+    expect(r.errors).toEqual(["Row 2: the quotation marks don't match up."]);
+  });
+
+  it("refuses a dollar sign or space inside the number", () => {
+    expect(parsePortfolio("zip,insured_value\n95969,1$20\n95969,12 34\n95969,$").errors).toHaveLength(3);
+    expect(parsePortfolio("zip,insured_value\n95969,$ 1200").rows[0]?.insuredValue).toBe(1200);
+  });
+
+  it("refuses repeated headings, because it can't tell which column to use", () => {
+    const r = parsePortfolio("zip,insured_value,insured_value\n95969,10,50000");
+    expect(r).toEqual({ rows: [], notes: [], errors: ['Row 1: the heading "insured_value" appears more than once.'] });
+  });
+
+  it("refuses amounts under $1 or over $1 trillion, alone or added together", () => {
+    const r = parsePortfolio(`zip,insured_value\n95969,0.004\n90265,${"9".repeat(320)}\n90210,900000000000\n90210,900000000000`);
+    expect(r.errors).toEqual([
+      'Row 2: insured value must be at least $1, not "0.004".',
+      "Row 3: insured value is more than $1 trillion.",
+      "Row 5: adding this to row 4 makes more than $1 trillion for 90210.",
+    ]);
+    expect(r.rows).toEqual([{ zip: "90210", insuredValue: 900000000000 }]);
+  });
+
+  it("refuses pasted text over 2 MB, the same as a file", () => {
+    expect(parsePortfolio("zip,insured_value\n" + "x".repeat(2_000_001)).errors).toEqual(["The file is larger than 2 MB."]);
+  });
+
   it("does not misread a decimal or scientific value", () => {
     expect(parsePortfolio("zip,insured_value\n95969,1234.56").rows[0]?.insuredValue).toBe(1234.56);
     expect(parsePortfolio("zip,insured_value\n95969,1e9").errors).toHaveLength(1);

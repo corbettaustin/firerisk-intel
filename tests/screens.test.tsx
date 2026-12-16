@@ -5,18 +5,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
 import type { FireResponse } from "../shared/types";
 
-const live: FireResponse = { state: "live", fetchedAt: "2026-12-16T18:00:00.000Z", lastPass: "2026-12-16T00:00:00", fires: [] };
+const live: FireResponse = { state: "live", fetchedAt: "2026-12-16T18:00:00.000Z", lastPass: "2026-12-16T00:00:00", unreadable: 0, fires: [] };
 let fires: FireResponse | "down";
+let metaDown: boolean;
 let aiMemo: boolean;
 
 beforeEach(() => {
   fires = live;
   aiMemo = false;
+  metaDown = false;
   window.scrollTo = () => {};
   Element.prototype.scrollIntoView = () => {};
   vi.stubGlobal("fetch", async (url: string) => {
     const json = (v: unknown) => ({ ok: true, json: async () => v });
     if (url.startsWith("/data/")) return json(JSON.parse(readFileSync(`.${url}`, "utf8")));
+    if (url === "/api/meta" && metaDown) throw new Error("down");
     if (url === "/api/meta") return json({ sha256: "ab".repeat(32), hashMatches: true, aiMemo });
     if (url === "/api/fires") { if (fires === "down") throw new Error("down"); return json(fires); }
     throw new Error(`unexpected ${url}`);
@@ -67,6 +70,28 @@ describe("portfolio check", () => {
   });
 });
 
+describe("uploads", () => {
+  const paste = async (csv: string) => {
+    await open("/", /closer look/);
+    fireEvent.click(screen.getByRole("button", { name: "Check your own ZIP codes" }));
+    fireEvent.change(screen.getByRole("textbox", { name: /paste/i }), { target: { value: csv } });
+    fireEvent.click(screen.getByRole("button", { name: "Check these ZIP codes" }));
+  };
+
+  it("names every bad row, and counts the rows that loaded, not the ZIP codes", async () => {
+    await paste("zip,insured_value\n95969,100\n95969,50\n90265,10\n" + "bad,1\n".repeat(12));
+    const text = screen.getByRole("alert").textContent!;
+    expect(text).toContain("12 rows were left out. The other 3 loaded.");
+    for (let n = 5; n <= 16; n++) expect(text).toContain(`Row ${n}:`);
+  });
+
+  it("says exactly what leaves the browser", async () => {
+    await open("/", /closer look/);
+    fireEvent.click(screen.getByRole("button", { name: "Check your own ZIP codes" }));
+    expect(screen.getByRole("region", { name: /your own ZIP codes/ }).textContent).toMatch(/file and its amounts stay in this browser.*page address/);
+  });
+});
+
 describe("ZIP page", () => {
   it("shows the same band and action as the portfolio check", async () => {
     await open("/zip/95969", /95969/);
@@ -93,7 +118,27 @@ describe("ZIP page", () => {
     cleanup();
     aiMemo = true;
     await open("/zip/95969", /95969/);
-    expect(await screen.findByText(/The AI writes the sentences/)).toBeTruthy();
+    expect(await screen.findByText(/AI writes the explanation/)).toBeTruthy();
+  });
+});
+
+describe("ZIP page details", () => {
+  it("draws a negative loss below the zero line", async () => {
+    await open("/zip/95969", /95969/);
+    const bars = [...document.querySelectorAll("svg path[fill='var(--loss)']")].map((p) => p.getAttribute("d"));
+    expect(bars).toHaveLength(6);
+    expect(bars[1]).not.toBe("");
+  });
+
+  it("doesn't stretch the neighborhood range to the ZIP code's own band", async () => {
+    await open("/zip/91008", /91008/);
+    expect(document.body.textContent).toContain("The middle 80% of its building value sits in band 5 neighborhoods. The ZIP code as a whole averages out to band 4.");
+  });
+
+  it("doesn't claim that AI is on when the app can't tell", async () => {
+    metaDown = true;
+    await open("/zip/95969", /95969/);
+    expect(await screen.findByText(/If AI is on/)).toBeTruthy();
   });
 });
 
@@ -144,6 +189,21 @@ describe("live fires", () => {
     expect(screen.queryByText(/in the last 7 days/)).toBeNull();
   });
 
+  it("says when records couldn't be read", async () => {
+    fires = { ...live, unreadable: 2 };
+    await open("/fires", /Live fires/);
+    expect(await screen.findByText(/2 of NASA's records couldn't be read, so a fire may be missing/)).toBeTruthy();
+  });
+
+  it("shows a message instead of a blank page when a page breaks", async () => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    fires = { ...live, fires: [{ id: "1", pass: live.lastPass!, areaSqKm: 1, geometry: { type: "Polygon", coordinates: [] } }] };
+    await open("/fires", /This page ran into a problem/);
+    fireEvent.click(screen.getByRole("link", { name: "Portfolio check" }));
+    await screen.findByRole("heading", { level: 1, name: /closer look/ });
+    quiet.mockRestore();
+  });
+
   it("gives each zoom button its own name", async () => {
     const square = (x: number) => ({ type: "Polygon" as const, coordinates: [[[x, 39], [x + 0.1, 39], [x + 0.1, 39.1], [x, 39.1], [x, 39]]] });
     fires = { ...live, fires: [1, 2].map((n) => ({ id: String(n), pass: live.lastPass!, areaSqKm: n * 10, geometry: square(-122 + n / 2) })) } as FireResponse;
@@ -166,6 +226,30 @@ describe("evidence", () => {
     await open("/evidence", /Evidence and decisions/);
     const text = document.body.textContent!;
     for (const n of ["0.73", "0.69", "283,567", "205,057", "27%", "70%"]) expect(text).toContain(n);
+  });
+
+  it("never calls the 2018 to 2023 losses future or later losses", async () => {
+    await open("/evidence", /Evidence and decisions/);
+    const ranking = document.querySelector("#ranking")!.textContent!;
+    expect(ranking).toMatch(/looks back/);
+    expect(ranking + document.querySelector(".lede")!.textContent).not.toMatch(/later losses|future losses/);
+  });
+
+  it("works out each verdict from the results, so a failed check can't show a pass", async () => {
+    const real = JSON.parse(readFileSync("data/evidence.json", "utf8"));
+    real.totals.equal.v = "69";
+    real.bands[1].rates[2].v = "0.001";
+    const before = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string) => (url === "/data/evidence.json" ? { ok: true, json: async () => real } : before(url)));
+    await open("/evidence", /Evidence and decisions/);
+    expect(within(screen.getAllByRole("table")[0]!).getAllByText(/Fail|Miss/)).toHaveLength(5);
+  });
+
+  it("says when it can't check the fingerprint", async () => {
+    metaDown = true;
+    await open("/evidence", /Evidence and decisions/);
+    await waitFor(() => expect(document.querySelector("#frozen")!.textContent).toMatch(/couldn't check/));
+    expect(document.querySelector("#frozen")!.textContent).not.toMatch(/Loading|Checking/);
   });
 
   it("has no test result typed by hand in its code", () => {

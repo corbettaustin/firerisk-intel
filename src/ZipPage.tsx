@@ -30,8 +30,9 @@ function NotInFile({ zip }: { zip: string }) {
 }
 
 function mixText(z: ZipRow): string {
-  if (z.bandLow === z.bandHigh) return `This ZIP code is even. Its middle 80% of building value sits in band ${z.band}.`;
-  return `This ZIP code is mixed. Counting its own band and its neighborhoods, it ranges from band ${z.bandLow} to band ${z.bandHigh}. That leaves out the lowest and highest 10% of building value.`;
+  const range = z.bandLow === z.bandHigh ? `sits in band ${z.bandLow} neighborhoods` : `is spread over neighborhoods from band ${z.bandLow} to band ${z.bandHigh}`;
+  const outside = z.band! < z.bandLow! || z.band! > z.bandHigh!;
+  return `The middle 80% of its building value ${range}.${outside ? ` The ZIP code as a whole averages out to band ${z.band}.` : ""}`;
 }
 
 export function ZipPage({ zip }: { zip: string }) {
@@ -61,7 +62,7 @@ export function ZipPage({ zip }: { zip: string }) {
             <ul className="reasons">{z.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
             {scored && <>
               <BandRuler percentile={z.percentile!} low={z.bandLow!} high={z.bandHigh!} band={z.band!} />
-              <p>{mixText(z)} That is a range of neighborhoods, not a margin of error.</p>
+              <p>{mixText(z)} This range describes neighborhoods. It isn't a margin of error.</p>
               <p>FEMA expects {z.rate! > 0 && z.rate! < 0.01 ? "less than $0.01" : `$${z.rate!.toFixed(2)}`} of wildfire building loss a year for each $1,000 of building value.</p>
             </>}
           </section>

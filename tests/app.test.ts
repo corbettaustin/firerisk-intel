@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../server/app";
 import type { FireResponse } from "../shared/types";
 
-const noFires: FireResponse = { state: "live", fetchedAt: "2026-12-16T20:00:00.000Z", lastPass: null, fires: [] };
+const noFires: FireResponse = { state: "live", fetchedAt: "2026-12-16T20:00:00.000Z", lastPass: null, unreadable: 0, fires: [] };
 const app = (over: Partial<Parameters<typeof createApp>[0]> = {}) =>
   createApp({ root: ".", feed: { get: async () => noFires }, generate: null, ...over });
 

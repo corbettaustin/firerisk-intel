@@ -72,6 +72,8 @@ export interface FireResponse {
   fetchedAt: string | null;
   /** Newest satellite pass in the result. */
   lastPass: string | null;
+  /** Records left out because their outline, time, or size can't be read. */
+  unreadable: number;
   fires: Fire[];
 }
 

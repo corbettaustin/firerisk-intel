@@ -7,10 +7,12 @@ import { useWidth } from "./useWidth";
 const YEARS: Year[] = ["2018", "2019", "2020", "2021", "2022", "2023"];
 const H = 200, TOP = 14, BOTTOM = 24, LEFT = 58;
 
-/** A bar with a rounded top and a square base. */
-function column(x: number, y: number, w: number, h: number): string {
-  if (h <= 0) return "";
-  const r = Math.min(4, w / 2, h);
+/** A bar from the zero line to y. Its far end is rounded. A negative value hangs below the line. */
+function column(x: number, y: number, w: number, zero: number): string {
+  const h = zero - y;
+  if (h === 0) return "";
+  const r = Math.min(4, w / 2, Math.abs(h));
+  if (h < 0) return `M${x},${zero}V${y - r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y - r}V${zero}Z`;
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
 }
 
@@ -19,10 +21,12 @@ export function LossChart({ row }: { row: ZipRow }) {
   const [active, setActive] = useState<number | null>(null);
   const maxPremium = Math.max(...YEARS.map((y) => row.premium[y]));
   const maxLoss = Math.max(...YEARS.map((y) => row.catLoss[y]));
-  const y = scaleLinear().domain([0, Math.max(maxPremium, maxLoss, 1)]).nice(4).range([H - BOTTOM, TOP]);
+  const lowest = Math.min(0, ...YEARS.flatMap((y) => [row.premium[y], row.catLoss[y]]));
+  const top = scaleLinear().domain([0, Math.max(maxPremium, maxLoss, 1)]).nice(4).domain()[1]!;
+  const y = scaleLinear().domain([lowest, top]).range([H - BOTTOM, TOP]);
   const slot = (width - LEFT) / YEARS.length;
   const bar = Math.min(24, (slot - 14) / 2);
-  const base = H - BOTTOM;
+  const zero = y(0);
   const year = active === null ? null : YEARS[active]!;
 
   return (
@@ -44,8 +48,8 @@ export function LossChart({ row }: { row: ZipRow }) {
             const left = x + slot / 2 - bar - 1;
             return (
               <g key={k} opacity={active === null || active === i ? 1 : 0.45}>
-                <path d={column(left, y(row.catLoss[k]), bar, base - y(row.catLoss[k]))} fill="var(--loss)" />
-                <path d={column(left + bar + 2, y(row.premium[k]), bar, base - y(row.premium[k]))} fill="var(--premium)" />
+                <path d={column(left, y(row.catLoss[k]), bar, zero)} fill="var(--loss)" />
+                <path d={column(left + bar + 2, y(row.premium[k]), bar, zero)} fill="var(--premium)" />
                 <text x={x + slot / 2} y={H - 6} textAnchor="middle">{k}</text>
                 <rect x={x} y={0} width={slot} height={H} fill="transparent" tabIndex={0} role="img"
                   aria-label={`${k}: loss ${usd(row.catLoss[k])}, premium ${usd(row.premium[k])}`}

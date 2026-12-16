@@ -9,6 +9,7 @@ export type GainRow = { name: string } & Facts<"gini" | "gain" | "gainLow" | "ga
 export interface Evidence {
   counts: Facts<"insured" | "scored" | "cantScore">;
   cantScoreValue: Fact;
+  totals: Facts<"equal" | "compared">;
   ranking: { period: string; rows: RankRow[] }[];
   bands: { period: string; rates: Rates }[];
   leaveOneOut: Facts<"broken" | "tested" | "zipA" | "zipB"> & { rows: { zip: string; rates: Rates }[] };

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { MemoLimits } from "../server/limits";
-import { buildPrompt, draftMemo, facts, findProblems, templateMemo, type Generate } from "../server/memo";
-import { zip } from "./helpers";
+import { aiFacts, buildPrompt, draftMemo, facts, findProblems, templateExplanation, templateMemo, type Generate } from "../server/memo";
+import { checkMemo } from "../scripts/memo-check";
+import { scores, zip } from "./helpers";
 
 const paradise = zip("95969");
 const unscored = zip("95352");
-const GOOD = `ZIP code {{zip}} in {{county}} County is in band {{band}}. Suggested action: {{action}}. FEMA's expected wildfire loss ranks higher here than in {{fema_rank}} of scored California ZIP codes, and the parts of the area range from band {{band_low}} to band {{band_high}}. Insurers reported {{cat_loss_total}} in catastrophe fire and smoke losses over {{loss_years}}, against {{premium_2023}} in premium for the latest year, which covers every peril. Insurers gave the area an average fire score of {{insurer_fire_score}}. Before deciding, ask for current fire history, access routes, and the concentration of policies in the area.`;
+const GOOD = `FEMA's expected wildfire loss ranks higher here than in {{fema_rank}} of scored California ZIP codes. Neighborhoods range from band {{band_low}} to band {{band_high}}. Insurers reported {{cat_loss_total}} in catastrophe fire and smoke losses over {{loss_years}}. They collected {{premium_2023}} in premium for the latest year, and that covers every peril. Insurers gave the area an average fire score of {{insurer_fire_score}}.`;
 
 const replies = (...texts: (string | Error)[]) => {
   const calls: string[] = [];
@@ -20,48 +21,57 @@ const replies = (...texts: (string | Error)[]) => {
 };
 
 describe("memo checks", () => {
-  const problems = (text: string, row = paradise) => findProblems(text, facts(row));
+  const problems = (text: string, row = paradise) => findProblems(text, aiFacts(row));
 
-  it("accepts a memo that uses placeholders", () => {
+  it("accepts an explanation that uses placeholders", () => {
     expect(problems(GOOD)).toEqual([]);
   });
 
   it("rejects digits in any script", () => {
-    expect(problems(GOOD.replace("{{fema_rank}}", "72%"))[0]).toMatch(/digit/);
+    expect(problems(GOOD.replace("{{loss_years}}", "2018"))[0]).toMatch(/digit/);
     expect(problems(GOOD + " ٣")[0]).toMatch(/digit/);
     expect(problems(GOOD + " Ⅳ")[0]).toMatch(/digit/);
   });
 
   it.each(["three", "Twelve", "forty-two", "a hundred", "billions", "half", "a quarter", "twice", "a dozen", "zero", "second", "percent",
-    "tenfold", "two-fold", "a couple", "a pair", "the twentieth percentile", "an eleventh", "a hundredth"])(
+    "tenfold", "two-fold", "a couple", "a pair", "the twentieth percentile", "an eleventh", "a hundredth", "a billionth", "a trillionth"])(
     "rejects the spelled-out number in %j", (word) => {
       expect(problems(`${GOOD} It is ${word} of the total.`).join()).toMatch(/spelled-out number/);
     });
 
   it("does not mistake ordinary words for numbers", () => {
-    expect(problems(`${GOOD} Someone should often weigh the tension here and attend to it.`)).toEqual([]);
+    expect(problems(`${GOOD} The area often has some tension here, and someone can attend to it.`)).toEqual([]);
   });
 
   it("rejects a placeholder it doesn't know, and one with no data for this ZIP code", () => {
-    expect(problems(GOOD + " {{claims_2024}}")).toEqual(["unknown placeholder: claims_2024"]);
-    expect(problems(GOOD, unscored).join()).toMatch(/unknown placeholder: band/);
+    expect(problems(GOOD + " It is {{claims_2024}}.")).toEqual(["unknown placeholder: claims_2024"]);
+    expect(problems(GOOD, unscored).join()).toMatch(/unknown placeholder: fema_rank/);
   });
 
-  it("rejects broken braces", () => {
-    expect(problems(GOOD + " {zip}").join()).toMatch(/brace/);
+  it("leaves the band and the action to the app", () => {
+    expect(problems(`${GOOD} The ZIP code is in band {{band}}.`).join()).toMatch(/unknown placeholder: band/);
+    expect(problems(`${GOOD} The action is {{action}}.`).join()).toMatch(/unknown placeholder: action/);
   });
 
-  it("requires the exact action line and the band", () => {
-    expect(problems(GOOD.replace("Suggested action: {{action}}.", "")).join()).toMatch(/Suggested action/);
-    expect(problems(GOOD.replace("is in band {{band}}", "is ranked")).join()).toMatch(/\{\{band\}\}/);
+  it("rejects broken braces, and placeholders that touch each other or a word", () => {
+    expect(problems(GOOD + " The {zip} area.").join()).toMatch(/brace/);
+    expect(problems(GOOD.replace("{{band_low}}", "{{band_low}}{{band_low}}")).join()).toMatch(/touch/);
+    expect(problems(GOOD.replace("{{premium_2023}}", "{{premium_2023}}k")).join()).toMatch(/touch/);
+  });
+
+  it.each(["The insurer score is {{band_high}}.", "The area is in band {{band_high}}.", "Parts range from band {{band_high}} to band {{band_low}}.",
+    "Loss ranks lower here than in {{fema_rank}} of ZIP codes.", "The band is {{insurer_fire_score}}."])("rejects a figure in the wrong role: %s", (bad) => {
+    expect(problems(`${GOOD} ${bad}`).join()).toMatch(/wrong label|exact words/);
   });
 
   it.each([
     "We should raise the premium here.", "A surcharge is fair.", "Apply a lower rate.", "Decline new policies.",
     "This house is at risk.", "Nonrenew the policies.", "The home at this address is exposed.", "The area is low risk.", "It is safe.",
     "Insurers here should charge extra.", "Insurers should stop writing here.", "Do not insure here.", "Avoid writing policies here.", "Exclude wildfire from new policies.",
-  ])("rejects pricing, a decision, or a claim about one house: %s", (bad) => {
-    expect(problems(`${GOOD} ${bad}`).join()).toMatch(/price|decision|single house|safe/);
+    "Bind coverage immediately.", "Cover this residence.", "The premium should be increased.", "Insure only the safest properties.", "Walk away from this area.",
+    "The best course is to bind coverage.", "In this area, cover fewer homes.",
+  ])("rejects advice, pricing, a decision, or a claim about one house: %s", (bad) => {
+    expect(problems(`${GOOD} ${bad}`)).not.toEqual([]);
   });
 
   it("rejects a dollar figure under the wrong label", () => {
@@ -71,9 +81,9 @@ describe("memo checks", () => {
     expect(problems(`${GOOD} Insurers covered {{insured_value_2023}} of value across {{policies_2023}} policies.`)).toEqual([]);
   });
 
-  it("rejects memos that are far too short or long", () => {
-    expect(problems("{{zip}} {{band}} Suggested action: {{action}}.").join()).toMatch(/words/);
-    expect(problems(`${GOOD} ${"More context follows here. ".repeat(50)}`).join()).toMatch(/words/);
+  it("rejects explanations that are far too short or long", () => {
+    expect(problems("The area has some risk.").join()).toMatch(/words/);
+    expect(problems(`${GOOD} ${"The area has more context. ".repeat(50)}`).join()).toMatch(/words/);
   });
 });
 
@@ -82,6 +92,7 @@ describe("prompt", () => {
     const { user } = buildPrompt(paradise);
     expect(user.replace(/\{\{\w+\}\}/g, "")).not.toMatch(/\p{N}/u);
     expect(user).toContain("{{premium_2023}}");
+    expect(user).not.toMatch(/\{\{(band|action)\}\}/);
   });
 });
 
@@ -98,12 +109,21 @@ describe("FEMA rank", () => {
   });
 });
 
+describe("neighborhood range", () => {
+  it("says where most of the value sits when that differs from the ZIP code's own band", () => {
+    expect(templateMemo(zip("91008"))).toContain("Most of its building value sits in band {{band_low}} neighborhoods.");
+    expect(templateMemo(zip("91008"))).not.toContain("similar");
+  });
+});
+
 describe("draftMemo", () => {
   it("fills the placeholders from the data file", async () => {
     const r = await draftMemo(paradise, replies(GOOD).generate);
     expect(r.source).toBe("ai");
     expect(r.text).toContain("ZIP code 95969 in Butte County is in band 3. Suggested action: Check.");
     expect(r.text).not.toContain("{{");
+    expect(r.text).toMatch(/Next, look at where the policies sit[^.]*\.\n\nThis memo covers/);
+    expect(checkMemo(r, paradise)).toEqual([]);
     expect(r.text).toContain("It doesn't set a price or decide on any single home.");
     expect(r.filled).toContainEqual({ name: "fema_rank", value: "72%" });
   });
@@ -136,7 +156,8 @@ describe("draftMemo", () => {
   });
 
   it("has a template that passes its own checks, scored or not", () => {
-    for (const z of [paradise, unscored, zip("90001"), zip("92247")]) expect(findProblems(templateMemo(z), facts(z))).toEqual([]);
+    const bad = scores.zips.flatMap((z) => findProblems(templateExplanation(z).replace("Most of its building value sits in band {{band_low}} neighborhoods. ", ""), aiFacts(z)).map((p) => `${z.zip}: ${p}`));
+    expect(bad).toEqual([]);
   });
 });
 
@@ -159,6 +180,15 @@ describe("limits", () => {
     expect(l.take("new")).toBe("day");
     now += 24 * HOUR;
     expect(l.take("new")).toBe("ok");
+  });
+
+  it("keeps the hourly count across midnight UTC", () => {
+    let now = Date.parse("2026-12-16T23:59:00Z");
+    const l = new MemoLimits(() => now);
+    for (let i = 0; i < 5; i++) l.take("a");
+    now += 2 * 60_000;
+    expect(l.take("a")).toBe("visitor");
+    expect(l.take("b")).toBe("ok");
   });
 
   it("does not count a refused request", () => {

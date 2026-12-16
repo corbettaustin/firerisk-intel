@@ -17,18 +17,18 @@ Version 2 replaces the math. It ranks ZIP codes with a public FEMA score, and it
 | Test | Result |
 |---|---|
 | Totals match the state's published totals, for every year across 10 measures | Pass |
-| Ranks 2021 to 2023 losses at least as well as insurers' own fire scores | Pass: 0.73 against 0.69, and the ranges overlap |
+| Ranks past losses, 2021 to 2023, at least as well as insurers' own fire scores | Pass: 0.73 against 0.69, and the ranges overlap |
 | The same test over a longer period, 2019 to 2023 | Slightly behind: 0.56 against 0.59, and the ranges overlap |
 | Loss rises with each band | Pass in both periods |
 | Band order holds when any one of the ten largest losses is removed | **Fail:** breaks for 2 of 10 |
 | Paradise, the largest loss in the file, is in a high band | **Miss:** band 3 of 5 |
 | A live-fire alert flags 70% of home-destroying fires in time | **Fail:** 27%, so I cut the alert |
 
-The ranking measure is the Gini coefficient, where 0 is random and 1 is perfect. The score doesn't beat insurers: premium per dollar insured ranked losses better, at 0.83. FEMA's file is also newer than the loss years, so it may contain hindsight. See [test results](docs/test-results.md) for the rest.
+The ranking measure is the Gini coefficient, where 0 is random and 1 is perfect. The score doesn't beat insurers: premium per dollar insured ranked losses better, at 0.83. The test also looks back: FEMA's file is newer than the loss years, so it may contain hindsight. Only the frozen scores can show how the ranking does on losses it hasn't seen. See [test results](docs/test-results.md) for the rest.
 
 ## Run the app
 
-You need [Node.js](https://nodejs.org) 20.19 or later. The data is in the repository, and no key is needed.
+You need [Node.js](https://nodejs.org) 24.15 or later, or a 22 release from 22.22.2. The data is in the repository, and no key is needed.
 
 ```
 npm ci
@@ -40,7 +40,7 @@ Open http://localhost:5000. To run the tests, use `npm test`.
 
 ### Turn on the AI memo (optional)
 
-Without a key, the app writes each memo from a template. To use AI, copy `.env.example` to `.env` and add an Anthropic API key. On Replit, add `ANTHROPIC_API_KEY` as a secret instead. The AI writes sentences with placeholders, and the app fills in every number. Limits are five AI memos per visitor each hour and 100 per day.
+Without a key, the app writes each memo from a template. To use AI, copy `.env.example` to `.env` and add an Anthropic API key. On Replit, add `ANTHROPIC_API_KEY` as a secret instead. The AI writes only the explanation, with placeholders. The app writes the band, the action, and the next step, and it fills in every number. Limits are five AI memos per visitor each hour and 100 per day.
 
 The app keeps those counts in memory, so a restart clears them. Before you add a key to a public app, set a monthly spending limit for it in the Claude Console. That limit is the one that holds.
 
@@ -77,7 +77,7 @@ The build stops if a total differs from the state's published total. It takes ab
 | `src/`, `server/`, and `shared/` | The four screens, the Express server, and the code that both use |
 | `pipeline/` | The Python build and its tests |
 | `data/` | The JSON files that the app reads, including the [frozen scores](docs/frozen-scores.md) |
-| `evidence/` | Test scripts and raw results. Every number on the app's evidence page comes from here. |
+| `evidence/` | Test scripts and raw results. The test results on the app's evidence page come from here. |
 | `docs/` | The [brief](docs/brief.md), [decision log](docs/decision-log.md), [test results](docs/test-results.md), and [video script](docs/video-script.md) |
 | `ai-enablement/` | Four reusable [Claude skills](ai-enablement/README.md), rebuilt from my May 2026 work |
 

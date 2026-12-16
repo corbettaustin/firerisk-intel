@@ -2,20 +2,21 @@ Results of the v2 build, written by pipeline/build.py
 
 ZIPs with insured value: 2,105 | scored: 1,765 | can't score: 340
 Share of insured value that can't be scored: 0.02%
+Loaded totals that equal the state's published totals: 70 of 70
 
-Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.784 $1.009
+Loss per $1,000 insured, 2018 to 2023, bands 1 to 5: $0.009 $0.039 $0.670 $0.783 $1.009
 Loss per $1,000 insured, 2021 to 2023, bands 1 to 5: $0.005 $0.012 $0.021 $0.060 $1.078
 
-Without 95969 (Butte): $0.009 $0.039 $0.278 $0.784 $1.009 | order holds
+Without 95969 (Butte): $0.009 $0.039 $0.278 $0.783 $1.009 | order holds
 Without 90265 (Los Angeles): $0.009 $0.039 $0.670 $0.472 $1.009 | order breaks
-Without 95954 (Butte): $0.009 $0.039 $0.670 $0.631 $1.009 | order breaks
-Without 96001 (Shasta): $0.009 $0.039 $0.645 $0.784 $1.009 | order holds
-Without 94574 (Napa): $0.009 $0.039 $0.644 $0.784 $1.009 | order holds
+Without 95954 (Butte): $0.009 $0.039 $0.670 $0.630 $1.009 | order breaks
+Without 96001 (Shasta): $0.009 $0.039 $0.645 $0.783 $1.009 | order holds
+Without 94574 (Napa): $0.009 $0.039 $0.644 $0.783 $1.009 | order holds
 Without 95006 (Santa Cruz): $0.009 $0.039 $0.670 $0.715 $1.009 | order holds
-Without 95688 (Solano): $0.009 $0.039 $0.648 $0.784 $1.009 | order holds
-Without 95409 (Sonoma): $0.009 $0.039 $0.650 $0.784 $1.009 | order holds
+Without 95688 (Solano): $0.009 $0.039 $0.648 $0.783 $1.009 | order holds
+Without 95409 (Sonoma): $0.009 $0.039 $0.650 $0.783 $1.009 | order holds
 Without 93108 (Santa Barbara): $0.009 $0.039 $0.670 $0.733 $1.009 | order holds
-Without 91301 (Los Angeles): $0.009 $0.039 $0.652 $0.784 $1.009 | order holds
+Without 91301 (Los Angeles): $0.009 $0.039 $0.652 $0.783 $1.009 | order holds
 Leave-one-out test: order breaks for 2 of 10 ZIPs (90265, 95954)
 
 Paradise (95969) band: 3 | share of all catastrophe loss: 37%

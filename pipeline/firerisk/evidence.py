@@ -20,13 +20,15 @@ def in_order(values):
     return all(a <= b for a, b in zip(values, values[1:]))
 
 
-def write_build_results(path, home, df, scores):
+def write_build_results(path, home, df, scores, published, loaded):
     bands = df.band.dropna().astype(int)
     out = ["Results of the v2 build, written by pipeline/build.py", ""]
     c = scores["meta"]["counts"]
     out.append(f"ZIPs with insured value: {c['insured']:,} | scored: {c['scored']:,} | can't score: {c['cantScore']:,}")
     cant = df.insuredValue[df.rate.isna()].sum() / df.insuredValue.sum()
     out.append(f"Share of insured value that can't be scored: {cant:.2%}")
+    pairs = [(loaded[year][k], v) for year, row in published.items() for k, v in row.items()]
+    out.append(f"Loaded totals that equal the state's published totals: {sum(a == b for a, b in pairs)} of {len(pairs)}")
     out.append("")
     for name, years in PERIODS:
         rates = band_loss_rates(home, bands, years)
@@ -129,6 +131,7 @@ def collect(folder):
     return {
         "counts": read(B, r"insured value: ([\d,]+) \| scored: ([\d,]+) \| can't score: ([\d,]+)", "insured", "scored", "cantScore"),
         "cantScoreValue": read(B, r"can't be scored: ([\d.]+%)", "share")["share"],
+        "totals": read(B, r"state's published totals: (\d+) of (\d+)", "equal", "compared"),
         "ranking": [
             {"period": "2021 to 2023", "rows": [
                 ranked("2021-2023", fema, "FEMA wildfire loss rate (used in v2)"),

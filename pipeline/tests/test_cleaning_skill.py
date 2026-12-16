@@ -37,3 +37,20 @@ def test_repeated_rows_wrong_total_and_out_of_bounds_fail(tmp_path):
 def test_unreadable_dates_and_blank_bounds_fail(tmp_path):
     code, out = run(tmp_path, {"a.csv": ["34,-118,soon", ",-118,2019-01-02"]}, *BOUNDS)
     assert code == 1 and "1 row without a readable date" in out and "1 row without a number in latitude" in out
+
+
+def test_a_copy_with_its_columns_in_another_order_is_still_a_copy(tmp_path):
+    (tmp_path / "a.csv").write_text("latitude,longitude\n34,-118\n", encoding="utf-8")
+    (tmp_path / "b.csv").write_text("longitude,latitude\n-118,34\n", encoding="utf-8")
+    code, out = run(tmp_path, {}, str(tmp_path / "a.csv"), str(tmp_path / "b.csv"))
+    assert code == 1 and "b.csv shares 1 of its 1 rows with a.csv" in out
+
+
+def test_files_with_the_same_name_in_two_folders_stay_apart(tmp_path):
+    paths = []
+    for folder, day in (("x", "2019-01-01"), ("y", "2020-01-01"), ("z", "2019-01-01")):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "fires.csv").write_text(f"day\n{day}\n", encoding="utf-8")
+        paths.append(str(tmp_path / folder / "fires.csv"))
+    code, out = run(tmp_path, {}, *paths)
+    assert code == 1 and "shares 1 of its 1 rows" in out

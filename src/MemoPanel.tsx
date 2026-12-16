@@ -8,7 +8,7 @@ export function MemoPanel({ zip }: { zip: string }) {
   const [state, setState] = useState<State>({ s: "idle" });
   const [copied, setCopied] = useState(false);
   const meta = useJson<MetaResponse>("/api/meta");
-  const noKey = meta.state === "ready" && !meta.value.aiMemo;
+  const ai = meta.state === "ready" ? meta.value.aiMemo : null;
 
   const draft = async () => {
     setState({ s: "working" });
@@ -26,9 +26,9 @@ export function MemoPanel({ zip }: { zip: string }) {
     <section>
       <h2>Referral memo</h2>
       <p>
-        {noKey
+        {ai === false
           ? "This copy of the app has no AI key, so it drafts the memo from a standard template. The app fills in every number from the data file."
-          : "The AI writes the sentences and the app fills in every number from the data file, so the AI never writes a figure."}
+          : `${ai ? "AI writes the explanation." : "If AI is on, it writes the explanation."} The app writes the band, the action, and the next step, and it fills in every number from the data file.`}
         {" "}Read the memo before you use it.
       </p>
       <button type="button" className="primary" disabled={state.s === "working"} onClick={draft}>
@@ -38,7 +38,7 @@ export function MemoPanel({ zip }: { zip: string }) {
         {state.s === "failed" && <p className="problem">{state.message}</p>}
         {state.s === "done" && (
           <article className="memo">
-            <p className="memo-source">{state.memo.source === "ai" ? "Drafted by AI. Numbers filled in by the app." : `Standard template. ${state.memo.note ?? ""}`}</p>
+            <p className="memo-source">{state.memo.source === "ai" ? "AI drafted the explanation. The app wrote the rest and filled in the numbers." : `Standard template. ${state.memo.note ?? ""}`}</p>
             {state.memo.text.split("\n\n").map((p) => <p key={p}>{p}</p>)}
             <div className="memo-foot">
               <button type="button" onClick={() => navigator.clipboard.writeText(state.memo.text).then(() => setCopied(true), () => setCopied(false))}>{copied ? "Copied" : "Copy memo"}</button>

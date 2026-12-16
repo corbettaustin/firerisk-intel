@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { parsePortfolio, type ParsedPortfolio } from "../shared/csv";
+import { MAX_BYTES, parsePortfolio, type ParsedPortfolio, TOO_LARGE } from "../shared/csv";
 import { type AssessedRow, summarize } from "../shared/portfolio";
 import type { Action } from "../shared/types";
 import { useData } from "./data";
@@ -29,15 +29,19 @@ const compare: Record<SortKey, (a: AssessedRow, b: AssessedRow) => number> = {
   action: (a, b) => URGENCY[a.action] - URGENCY[b.action] || (a.band ?? 0) - (b.band ?? 0),
 };
 
-const MAX_BYTES = 2_000_000;
 const SHOWN = 8;
 
 function Messages({ result }: { result: ParsedPortfolio }) {
   const list = (items: string[]) => (
-    <ul>
-      {items.slice(0, SHOWN).map((m) => <li key={m}>{m}</li>)}
-      {items.length > SHOWN && <li>And {(items.length - SHOWN).toLocaleString("en-US")} more.</li>}
-    </ul>
+    <>
+      <ul>{items.slice(0, SHOWN).map((m) => <li key={m}>{m}</li>)}</ul>
+      {items.length > SHOWN && (
+        <details>
+          <summary>Show {(items.length - SHOWN).toLocaleString("en-US")} more</summary>
+          <ul>{items.slice(SHOWN).map((m) => <li key={m}>{m}</li>)}</ul>
+        </details>
+      )}
+    </>
   );
   const { rows, errors, notes } = result;
   const box = useRef<HTMLDivElement>(null);
@@ -46,7 +50,7 @@ function Messages({ result }: { result: ParsedPortfolio }) {
     <div className="messages" role="alert" ref={box}>
       {errors.length > 0 && (
         <div className="problem">
-          <p><strong>{rows.length === 0 ? "Nothing was loaded, so the table didn't change." : `${errors.length === 1 ? "1 row was" : `${errors.length.toLocaleString("en-US")} rows were`} left out. The other ${rows.length.toLocaleString("en-US")} loaded.`}</strong></p>
+          <p><strong>{rows.length === 0 ? "Nothing was loaded, so the table didn't change." : `${errors.length === 1 ? "1 row was" : `${errors.length.toLocaleString("en-US")} rows were`} left out. The other ${(rows.length + notes.length).toLocaleString("en-US")} loaded.`}</strong></p>
           {list(errors)}
         </div>
       )}
@@ -73,7 +77,7 @@ function OwnPortfolio({ onDone }: { onDone: (clean: boolean) => void }) {
 
   return (
     <section className="own" aria-label="Check your own ZIP codes">
-      <p>Use a CSV file with the headings <code>zip</code> and <code>insured_value</code>. Your file stays in this browser. The app sends one ZIP code to its server only when you ask for a memo.</p>
+      <p>Use a CSV file with the headings <code>zip</code> and <code>insured_value</code>. Your file and its amounts stay in this browser. The server sees a ZIP code only when you draft its memo, or when it is in a page address that you open or reload.</p>
       <div className="own-grid">
         <div>
           <label htmlFor={textId}>Paste rows</label>
@@ -86,7 +90,7 @@ function OwnPortfolio({ onDone }: { onDone: (clean: boolean) => void }) {
             const file = e.target.files?.[0];
             e.target.value = "";
             if (!file) return;
-            if (file.size > MAX_BYTES) return setResult({ rows: [], notes: [], errors: ["The file is larger than 2 MB."] });
+            if (file.size > MAX_BYTES) return setResult({ rows: [], notes: [], errors: [TOO_LARGE] });
             check(await file.text());
           }} />
         </div>

@@ -25,7 +25,7 @@ const DECISIONS = (e: Evidence) => [
   {
     what: "Score ZIP codes, not houses",
     options: "House score, ZIP code score, or both",
-    why: <>On the 2025 Los Angeles fires, the house model looked accurate at {e.house.all.v}, on a scale where 1 is perfect and 0.5 is a coin flip. Inspectors often couldn't identify materials after a house burned, so "unknown" gave the answer away. With complete records only, that accuracy fell to between {e.house.completeLow.v} and {e.house.completeHigh.v}. On earlier fires that the model hadn't seen, it fell from {e.house.heldOutAll.v} to {e.house.heldOutComplete.v}.</>,
+    why: <>On the 2025 Los Angeles fires, the house model looked strong at {e.house.all.v}. That score, ROC AUC, measures how well it tells destroyed houses from the rest: 1 is perfect and 0.5 is a coin flip. Inspectors often couldn't identify materials after a house burned, so "unknown" gave the answer away. With complete records only, the score fell to between {e.house.completeLow.v} and {e.house.completeHigh.v}. In a second test, on whole fires held out of training, it fell from {e.house.heldOutAll.v} to {e.house.heldOutComplete.v}.</>,
   },
   {
     what: "Don't set a price",
@@ -45,7 +45,7 @@ const DECISIONS = (e: Evidence) => [
   {
     what: "Don't let the AI write numbers",
     options: "AI writes freely, AI writes and a checker compares, or the app fills in every number",
-    why: <>A checker can miss a wrong figure. Here, the AI writes placeholders, and the app rejects any draft with a digit or a number word on its list. No list is complete, and wrong wording is still possible, so a person reads each memo.</>,
+    why: <>A checker can miss a wrong figure. Here, the AI writes placeholders, and the app rejects any draft with a digit or a number word on its list. The app also writes the band, the action, and the next step itself. No list is complete, and wrong wording is still possible, so a person reads each memo.</>,
   },
 ];
 
@@ -61,27 +61,29 @@ function Page({ e }: { e: Evidence }) {
   const all = e.bands[0]!, recent = e.bands[1]!;
   const top = Math.max(...e.bands.flatMap((b) => b.rates.map(num)));
   const r = e.replay;
+  const rises = e.bands.every((p) => p.rates.every((x, i) => i === 0 || num(x) >= num(p.rates[i - 1]!)));
 
   return (
     <div className="page evidence">
       <h1>Evidence and decisions</h1>
-      <p className="lede">The score ranks later losses about as well as insurers' own fire scores. Two of its tests fail, and a fire alert failed badly enough to cut. This page shows all of it.</p>
+      <p className="lede">The score ranks past losses about as well as insurers' own fire scores. That test looks back, so it can't show how the score will do on new fires. Two other tests fail, and a fire alert failed badly enough to cut.</p>
 
       <table className="data checks">
         <thead><tr><th scope="col">Test</th><th scope="col">Pass mark</th><th scope="col">Result</th><th scope="col">Verdict</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Ranks losses from {late.period}</th><td>At least the insurers' {insurers!.gini.v}</td><td>{fema!.gini.v}, ranges overlap</td><td><Mark pass={num(fema!.gini) >= num(insurers!.gini)} /></td></tr>
-          <tr><th scope="row">Loaded totals match the state's</th><td>Every year, for 10 measures</td><td>All match</td><td><Mark pass /></td></tr>
-          <tr><th scope="row">Loss rises with each band</th><td>Every step</td><td>It does, in both periods</td><td><Mark pass /></td></tr>
-          <tr><th scope="row">Order holds without any one large loss</th><td>All {e.leaveOneOut.tested.v} ZIP codes</td><td>Breaks for {e.leaveOneOut.broken.v}</td><td><Mark pass={false} /></td></tr>
-          <tr><th scope="row">Paradise, the largest loss, is in a high band</th><td>No mark set</td><td>Band {e.paradise.band.v} of 5</td><td><Mark pass={false}>Miss</Mark></td></tr>
-          <tr><th scope="row">Fire alert warns early</th><td>{r.passEarly.v} of fires</td><td>{r.early.v}</td><td><Mark pass={false} /></td></tr>
+          <tr><th scope="row">Ranks past losses, {late.period}</th><td>At least the insurers' {insurers!.gini.v}</td><td>{fema!.gini.v}, ranges overlap</td><td><Mark pass={num(fema!.gini) >= num(insurers!.gini)} /></td></tr>
+          <tr><th scope="row">Loaded totals match the state's</th><td>All {e.totals.compared.v} totals</td><td>{e.totals.equal.v} match</td><td><Mark pass={num(e.totals.equal) === num(e.totals.compared)} /></td></tr>
+          <tr><th scope="row">Loss rises with each band</th><td>Every step</td><td>{rises ? "It does, in both periods" : "It doesn't in every period"}</td><td><Mark pass={rises} /></td></tr>
+          <tr><th scope="row">Order holds without any one large loss</th><td>All {e.leaveOneOut.tested.v} ZIP codes</td><td>Breaks for {e.leaveOneOut.broken.v}</td><td><Mark pass={num(e.leaveOneOut.broken) === 0} /></td></tr>
+          <tr><th scope="row">Paradise, the largest loss, is in a high band</th><td>No mark set</td><td>Band {e.paradise.band.v} of 5</td><td><Mark pass={num(e.paradise.band) >= 4}>{num(e.paradise.band) >= 4 ? "Hit" : "Miss"}</Mark></td></tr>
+          <tr><th scope="row">Fire alert warns early</th><td>{r.passEarly.v} of fires</td><td>{r.early.v}</td><td><Mark pass={num(r.early) >= num(r.passEarly)} /></td></tr>
         </tbody>
       </table>
 
       <section id="ranking">
-        <h2>The FEMA score ranks later losses about as well as insurers' fire scores</h2>
+        <h2>The FEMA score ranks past losses about as well as insurers' fire scores</h2>
         <p>The measure is the Gini coefficient. It asks whether the ZIP codes ranked highest had the most loss per dollar insured. Lines show a 90% range.</p>
+        <p><strong>This test looks back.</strong> FEMA's file is dated December 2025, after these losses, so it may contain hindsight. The insurers' scores came before them. Only the <a href="#frozen">frozen scores</a> can show how the ranking does on losses it hasn't seen.</p>
         {e.ranking.map((p) => (
           <div key={p.period}>
             <h3>Losses in {p.period}</h3>
@@ -95,8 +97,7 @@ function Page({ e }: { e: Evidence }) {
         ))}
         <ul>
           <li><strong>It doesn't beat insurers.</strong> Over the longer period, it scored {e.ranking[1]!.rows[0]!.gini.v} against their {e.ranking[1]!.rows[1]!.gini.v}. Premium per dollar insured had the best estimate, at {premium!.gini.v}. Treat this score as a second opinion from public data.</li>
-          <li><strong>Past losses pointed the wrong way,</strong> at {past!.gini.v}. ZIP codes that had just burned had fewer losses next.</li>
-          <li><strong>The FEMA file may contain hindsight.</strong> It is dated December 2025, after the loss years used in the test.</li>
+          <li><strong>Recent losses were a poor guide,</strong> at {past!.gini.v}. Below zero is worse than a random order. Many ZIP codes tied at no losses, and the test put those in random order.</li>
         </ul>
         <Sources of={[e.ranking]} />
       </section>
@@ -126,7 +127,7 @@ function Page({ e }: { e: Evidence }) {
             <tbody>{e.actions.map((a) => <tr key={a.action}><th scope="row">{a.action}</th><td>{a.zips.v}</td><td>{a.zipShare.v}</td><td>{a.valueShare.v}</td><td>{a.lossShare.v}</td></tr>)}</tbody></table>
         </div>
         <p>The {e.counts.cantScore.v} ZIP codes without a score hold {e.cantScoreValue.v} of insured value. The Census maps no area for them.</p>
-        <Sources of={[e.bands, e.leaveOneOut, e.paradise, e.share2018, e.actions, e.closerLook, e.counts, e.cantScoreValue]} />
+        <Sources of={[e.totals, e.bands, e.leaveOneOut, e.paradise, e.share2018, e.actions, e.closerLook, e.counts, e.cantScoreValue]} />
       </section>
 
       <section id="replay">
@@ -173,8 +174,8 @@ function Page({ e }: { e: Evidence }) {
       <section id="ai">
         <h2>How AI was used</h2>
         <h3>In this build</h3>
-        <p>Claude Code ran the data tests, then wrote the pipeline, the app, and the first drafts of the documents from a written plan. The plan fixed the band rule before the build, and I set the alert's pass marks before that test ran. Automated tests compare the data with the state's totals and every number on this page with its results file.</p>
-        <p>Inside the app, AI does one job: it drafts the referral memo. It never sees or writes a figure.</p>
+        <p>Claude Code ran the data tests, then wrote the pipeline, the app, and the first drafts of the documents from a written plan. The plan fixed the band rule before the build, and I set the alert's pass marks before that test ran. Automated tests compare the data with the state's totals, and the test results on this page with their results files.</p>
+        <p>Inside the app, AI does one job: it drafts the explanation in the referral memo. It never sees a figure, and the app fills in each one.</p>
         <h3>In the May 2026 team project</h3>
         <p>I wrote a playbook of 21 ready-to-use Claude setups and shared it with my teammates. I also coached them on using AI in the work they already owned. In December 2026, I turned that work into four reusable Claude skills. The first two come from the playbook, and the other two come from what I did on the project:</p>
         <ul>
@@ -191,8 +192,8 @@ function Page({ e }: { e: Evidence }) {
         <p>The state's next file should add losses from 2024 and 2025. These scores were fixed on {longDate(meta.scoredOn)}, before that release. Anyone can compare the file with its fingerprint.</p>
         <dl className="dates">
           <div><dt>File</dt><dd><a href="/data/scores_v2.json">scores_v2.json</a>, version {meta.version}</dd></div>
-          <div><dt>SHA-256</dt><dd><code className="hash">{live.state === "ready" ? live.value.sha256 : "Loading…"}</code></dd></div>
-          <div><dt>Matches the published fingerprint</dt><dd>{live.state === "ready" ? <Mark pass={live.value.hashMatches}>{live.value.hashMatches ? "Yes" : "No"}</Mark> : "Checking…"}</dd></div>
+          <div><dt>SHA-256</dt><dd>{live.state === "failed" ? "The app couldn't check it. Reload the page to try again." : <code className="hash">{live.state === "ready" ? live.value.sha256 : "Loading…"}</code>}</dd></div>
+          <div><dt>Matches the published fingerprint</dt><dd>{live.state === "ready" ? <Mark pass={live.value.hashMatches}>{live.value.hashMatches ? "Yes" : "No"}</Mark> : live.state === "failed" ? "Not checked" : "Checking…"}</dd></div>
         </dl>
       </section>
 

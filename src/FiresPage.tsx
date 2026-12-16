@@ -86,6 +86,7 @@ function Fires({ feed, shapes }: { feed: FireResponse; shapes: ShapesFile["featu
             NASA tracks larger fires from satellite heat detections, about twice a day, and gives them numbers instead of names.
             Small fires are missing, and outlines can be off by several hundred meters.
             {outside > 0 && ` The search box also caught ${outside === 1 ? "1 fire" : `${outside} fires`} outside California, which the map leaves out.`}
+            {feed.unreadable > 0 && ` ${feed.unreadable} of NASA's records couldn't be read, so a fire may be missing or its outline may be old.`}
             {noShape > 0 && ` ${noShape === 1 ? "1 ZIP code in the portfolio has" : `${noShape} ZIP codes in the portfolio have`} no mapped area, so the app can't check distance there.`}
           </p>
         </div>
@@ -103,7 +104,7 @@ export default function FiresPage() {
       <p className="context"><strong>Context, not an alert.</strong> I tested this feed as an early warning, and it failed. <Link href="/evidence#replay">See the test</Link></p>
       {shapes.state === "failed" ? <p className="problem">The map data didn't load. Reload the page to try again.</p>
         : feed.state === "loading" || shapes.state === "loading" ? <p className="quiet" aria-busy="true">Asking NASA for the latest fires…</p>
-          : <Fires shapes={shapes.value.features} feed={feed.state === "ready" ? feed.value : { state: "unavailable", fetchedAt: null, lastPass: null, fires: [] }} />}
+          : <Fires shapes={shapes.value.features} feed={feed.state === "ready" ? feed.value : { state: "unavailable", fetchedAt: null, lastPass: null, unreadable: 0, fires: [] }} />}
     </div>
   );
 }

@@ -14,7 +14,8 @@ export class MemoLimits {
     if (today !== this.day) {
       this.day = today;
       this.used = 0;
-      this.visitors.clear();
+      // Forget visitors whose hour is over, and keep the rest, so midnight doesn't reset the hourly limit.
+      for (const [v, times] of this.visitors) if (times.every((t) => now - t >= HOUR)) this.visitors.delete(v);
     }
     const recent = (this.visitors.get(visitor) ?? []).filter((t) => now - t < HOUR);
     if (recent.length >= this.perVisitor) return "visitor";

@@ -18,6 +18,8 @@ describe("memo test checker", () => {
     ["is in band 3", "is in band 4", /names band 4 first/], ["action: Check", "action: Refer", /band calls for "Check"/],
     ["2018 to 2023", "2017 to 2023", /2017/], ["Next,", "Raise the premium. Next,", /price/], ["Next,", "Decline new policies. Next,", /coverage/],
     ["Next,", "This house is exposed. Next,", /one house/], ["Next,", "The area is safe. Next,", /safe/],
+    ["Next,", "Bind coverage immediately. Next,", /coverage/], ["Next,", "Cover this residence. Next,", /coverage|one house/],
+    ["Next,", "The premium should be increased. Next,", /advice/], ["Next,", "Insure only the safest properties. Next,", /coverage|safe/],
   ])("catches %j changed to %j", (from, to, problem) => expect(changed(from, to)).toMatch(problem));
 
   it("passes the template for every ZIP code in the file", () => {
