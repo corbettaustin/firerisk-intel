@@ -7,6 +7,7 @@ I froze these scores on Dec 16, 2026, so that I can't change them after the stat
 | File | [`data/scores_v2.json`](../data/scores_v2.json) |
 | Version | 2.0.2 |
 | SHA-256 | `f071e6efdfd6f4662f8cc5ca064672204fe218e5a42ae89e79d47b6df3902ba6` |
+| Public since | Dec 16, 2026, on [GitHub](https://github.com/corbettaustin/firerisk-intel) |
 | Losses in the file | 2018 to 2023 |
 | Next check | The state's next release, which should add losses from 2024 and 2025 |
 
@@ -37,4 +38,4 @@ Run `npm run freeze:check`. Or compare the hash with your own tool:
 4. Compute loss per $1,000 insured for each band.
 5. Publish the result, whether it passes or fails. The pass mark is a Gini at or above the insurers' score.
 
-Publishing this repository before the state's next release is what lets other people check the date. The hash shows that the file hasn't changed. It doesn't show when I wrote it.
+GitHub's record of when this repository went public lets other people check the date. The hash shows that the file hasn't changed. It doesn't show when I wrote it.

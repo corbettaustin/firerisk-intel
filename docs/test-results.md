@@ -41,7 +41,7 @@ The 20 ZIP codes cover all five bands and four without a score. The memos are in
 |---|---|---|
 | Loaded totals equal the state's for every year, and the same check fails on version 1 | Pass | [`reconciliation.json`](../data/reconciliation.json). Version 1 is off by 38%. |
 | The model passes the holdout tests | **Partly.** The ranking passes, and the leave-one-out test fails. | Score tests in this file |
-| Scores are frozen and published with a hash before the state's next release | **Not yet.** They are frozen and not public. | [Frozen scores](frozen-scores.md) |
+| Scores are frozen and published with a hash before the state's next release | Pass | Public on GitHub since Dec 16, 2026. On that day, the state's file was still the one from Dec 10, 2025. [Frozen scores](frozen-scores.md) |
 | A ZIP code without data says "Can't score," never "Low" | Pass | Automated tests, and 95352 and 10001 in a browser |
 | The same ZIP code never gets conflicting advice on two pages | Pass | Every page reads the same row. A test compares the memo's action with the band for every ZIP code. |
 | Someone else can run the repository from the README alone | **Partly.** A clean clone works. No other person has tried it. | Clean clone test in this file |
