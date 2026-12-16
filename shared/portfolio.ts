@@ -2,6 +2,9 @@ import type { Action, Band, PortfolioRow, ZipRow } from "./types";
 
 export const UNKNOWN_ZIP = "Not in the state's file of insured California ZIP codes";
 
+/** Whole percent of scored ZIP codes with a lower rate, rounded down. The share has four decimals. */
+export const rankPercent = (share: number) => Math.floor(Math.round(share * 10_000) / 100);
+
 export interface AssessedRow {
   zip: string;
   county: string | null;

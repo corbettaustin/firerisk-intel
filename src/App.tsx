@@ -1,4 +1,4 @@
-import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { Link, Route, Switch, useLocation, useRoute } from "wouter";
 import { DataProvider } from "./data";
 import { PortfolioPage } from "./PortfolioPage";
@@ -35,12 +35,19 @@ function ZipLookup() {
   );
 }
 
-/** Move to the top and to the main heading after each page change. */
+const TITLES: Record<string, string> = { "/": "Portfolio check", "/fires": "Live fires", "/evidence": "Evidence and decisions" };
+
+/** After each page change, update the title, scroll to the top, and move focus to the page for screen readers. */
 function PageChange() {
   const [path] = useLocation();
+  const last = useRef(path);
   useEffect(() => {
-    if (window.location.hash) return;
-    window.scrollTo(0, 0);
+    const zip = /^\/zip\/(\d{5})$/.exec(path)?.[1];
+    document.title = `${zip ?? TITLES[path] ?? "Page not found"} | FireRisk Intel`;
+    if (last.current === path) return;
+    last.current = path;
+    document.getElementById("main")?.focus({ preventScroll: true });
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, [path]);
   return null;
 }
@@ -59,22 +66,24 @@ export function App() {
         <ZipLookup />
       </header>
       <PageChange />
+      <main id="main" tabIndex={-1}>
       <DataProvider>
-        <Suspense fallback={<main className="page" aria-busy="true"><p className="quiet">Loading…</p></main>}>
+        <Suspense fallback={<div className="page" aria-busy="true"><p className="quiet">Loading…</p></div>}>
           <Switch>
             <Route path="/"><PortfolioPage /></Route>
             <Route path="/zip/:zip">{(p) => <ZipPage key={p.zip} zip={p.zip} />}</Route>
             <Route path="/fires"><FiresPage /></Route>
             <Route path="/evidence"><EvidencePage /></Route>
             <Route>
-              <main id="main" className="page">
+              <div className="page">
                 <h1>There is no page at this address</h1>
                 <p><Link href="/">Go to the portfolio check</Link></p>
-              </main>
+              </div>
             </Route>
           </Switch>
         </Suspense>
       </DataProvider>
+      </main>
       <footer className="foot">
         <p>A screening tool built on public data. It isn't a rating tool, and it doesn't predict whether a house will burn.</p>
         <p>Version 2 is solo work by Corbett Austin, built with AI tools. Version 1 was a five-person class project in May 2026.</p>

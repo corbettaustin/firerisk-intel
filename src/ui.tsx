@@ -1,3 +1,4 @@
+import { rankPercent } from "../shared/portfolio";
 import type { Action, Band } from "../shared/types";
 
 const DARK_TEXT: Band[] = [1, 2];
@@ -27,9 +28,10 @@ export function BandRuler({ percentile, low, high, band }: { percentile: number;
   const start = SHARES.slice(0, low - 1).reduce((a, b) => a + b, 0);
   const end = SHARES.slice(0, high).reduce((a, b) => a + b, 0);
   const at = percentile * 100;
+  const pct = rankPercent(percentile);
   return (
-    <div className="ruler" role="img" aria-label={`Ranks higher than ${Math.floor(at)}% of scored ZIP codes, in band ${band}. Parts of it range from band ${low} to band ${high}.`}>
-      <div className="ruler-mark" style={{ left: `${at}%` }}><span>{Math.floor(at)}%</span></div>
+    <div className="ruler" role="img" aria-label={`${percentile > 0 ? `Ranks higher than ${pct}% of scored ZIP codes` : "Tied for the lowest rank among scored ZIP codes"}, in band ${band}. Parts of it range from band ${low} to band ${high}.`}>
+      <div className="ruler-mark" style={{ left: `${at}%` }}><span>{percentile > 0 ? `${pct}%` : "Lowest"}</span></div>
       <div className="ruler-bar">
         {SHARES.map((s, i) => (
           <div key={i} style={{ flexGrow: s, background: `var(--band-${i + 1})`, color: i < 2 ? "var(--ink)" : "#fff" }}>{i + 1}</div>

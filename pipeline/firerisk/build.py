@@ -15,7 +15,7 @@ from .reasons import build_reasons, short_reason
 from .sources import FIELD_SOURCES
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 SCORED_ON = "2026-12-16"
 YEARS = range(2018, 2024)
 EXPECTED = {"insured": 2105, "scored": 1765, "cantScore": 340}
@@ -39,6 +39,11 @@ def read_tracts(raw):
     return pd.DataFrame({"tract": t.TRACTFIPS, "eal": t.WFIR_EALB, "building_value": t.BUILDVALUE})
 
 
+def published_rate(rate):
+    """Loss per $1,000 of building value, to six significant digits."""
+    return float(f"{rate * 1000:.6g}")
+
+
 def build_frame(raw):
     """One row per ZIP with insured value, plus the homeowner records behind it."""
     records = cdi.read_records(raw / "cdi_loss.xlsx")
@@ -50,7 +55,8 @@ def build_frame(raw):
     rel, tracts = read_relationship(raw), read_tracts(raw)
     df["rate"] = score.roll_up(rel, tracts).rate.reindex(df.index)
     scored = df.rate.dropna()
-    df["pct"] = score.percentile(scored).reindex(df.index)
+    # Rank on the published digits. ZIPs inside one tract share a rate, and float noise would split the tie.
+    df["below"] = score.share_below(scored.map(published_rate)).reindex(df.index)
     df["band"] = score.assign_bands(scored).reindex(df.index)
     spread = score.tract_spread(rel, tracts, set(scored.index)).reindex(scored.index)
     low = pd.Series(score.band_of(spread.low.values, scored), index=scored.index)
@@ -79,8 +85,8 @@ def to_rows(home, df):
             "zip": z,
             "county": None if pd.isna(r.county) else r.county,
             "status": "scored" if scored else "cant_score",
-            "rate": round(float(r.rate) * 1000, 4) if scored else None,
-            "percentile": round(float(r.pct), 4) if scored else None,
+            "rate": published_rate(r.rate) if scored else None,
+            "percentile": float(r.below) if scored else None,
             "band": band, "bandLow": _int(r.bandLow), "bandHigh": high,
             "action": score.action_for(band, high),
         }
@@ -88,7 +94,7 @@ def to_rows(home, df):
             row[out] = {str(y): int(round(yearly[col].get((z, y), 0))) for y in YEARS}
         row["insurerFireScore"] = None if pd.isna(r.insurerFireScore) else round(float(r.insurerFireScore), 2)
         facts = {
-            "status": row["status"], "band": band, "bandLow": row["bandLow"], "bandHigh": high, "pct": r.pct,
+            "status": row["status"], "band": band, "bandLow": row["bandLow"], "bandHigh": high, "below": round(r.below * 10000) // 100 if scored else None,
             "lossTotal": sum(row["catLoss"].values()), "lossRank": _int(r.lossRank),
             "insurerFireScore": row["insurerFireScore"], "insurerBand": _int(r.insurerBand),
         }

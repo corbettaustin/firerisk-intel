@@ -1,6 +1,6 @@
 {
   "name": "firerisk-intel",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Screens California ZIP codes for wildfire review, and shows the evidence.",
   "type": "module",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assess, summarize } from "../shared/portfolio";
+import { assess, rankPercent, summarize } from "../shared/portfolio";
 import { byZip, sample } from "./helpers";
 
 describe("portfolio check", () => {
@@ -23,4 +23,8 @@ describe("portfolio check", () => {
     expect(s.lookShare).toBeGreaterThan(0);
     expect(s.lookShare).toBeLessThan(1);
   });
+});
+
+it("turns a share into a whole percent without rounding up", () => {
+  expect([0.29, 0.57, 0.7299, 0.9994, 0].map(rankPercent)).toEqual([29, 57, 72, 99, 0]);
 });

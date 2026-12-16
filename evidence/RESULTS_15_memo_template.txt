@@ -1,11 +1,11 @@
 Memo test, standard template
-Run on 2026-12-16 against scores version 2.0.0
+Run on 2026-12-16 against scores version 2.0.1
 Memos that passed every check: 20 of 20
 The AI version needs a key and is tested separately.
 Checks: every number matches the data, the action matches the band, and no memo suggests a price, a coverage decision, or a claim about one house.
 
 90001 | band 1 | Standard | template | PASS
-ZIP code 90001 in Los Angeles County is in band 1. Suggested action: Standard. FEMA's expected wildfire loss ranks higher here than in 2% of scored California ZIP codes. Risk is similar across the ZIP code. Insurers reported $498,477 in catastrophe fire and smoke losses here from 2018 to 2023. In the latest year of the state file, insurers covered $2.9 billion of value here and collected $4.8 million in premium. That premium covers every peril, not only wildfire. Insurers' own average fire score for the area was 0.1 out of 4. Next, follow the normal review process, and check again when the source data changes.
+ZIP code 90001 in Los Angeles County is in band 1. Suggested action: Standard. FEMA's expected wildfire loss here is tied for the lowest in the state, which is an estimate and not proof that a fire can't happen. Risk is similar across the ZIP code. Insurers reported $498,477 in catastrophe fire and smoke losses here from 2018 to 2023. In the latest year of the state file, insurers covered $2.9 billion of value here and collected $4.8 million in premium. That premium covers every peril, not only wildfire. Insurers' own average fire score for the area was 0.1 out of 4. Next, follow the normal review process, and check again when the source data changes.
 This memo covers a whole ZIP code. It doesn't set a price or decide on any single home.
 
 94065 | band 1 | Standard | template | PASS
@@ -13,11 +13,11 @@ ZIP code 94065 in San Mateo County is in band 1. Suggested action: Standard. FEM
 This memo covers a whole ZIP code. It doesn't set a price or decide on any single home.
 
 90071 | band 1 | Standard | template | PASS
-ZIP code 90071 in Los Angeles County is in band 1. Suggested action: Standard. FEMA's expected wildfire loss ranks higher here than in 2% of scored California ZIP codes. Risk is similar across the ZIP code. Insurers reported no catastrophe fire or smoke losses here from 2018 to 2023, which alone doesn't show that risk is small. In the latest year of the state file, insurers covered $1.2 million of value here and collected $1,883 in premium. That premium covers every peril, not only wildfire. Next, follow the normal review process, and check again when the source data changes.
+ZIP code 90071 in Los Angeles County is in band 1. Suggested action: Standard. FEMA's expected wildfire loss here is tied for the lowest in the state, which is an estimate and not proof that a fire can't happen. Risk is similar across the ZIP code. Insurers reported no catastrophe fire or smoke losses here from 2018 to 2023, which alone doesn't show that risk is small. In the latest year of the state file, insurers covered $1.2 million of value here and collected $1,883 in premium. That premium covers every peril, not only wildfire. Next, follow the normal review process, and check again when the source data changes.
 This memo covers a whole ZIP code. It doesn't set a price or decide on any single home.
 
 90079 | band 1 | Standard | template | PASS
-ZIP code 90079 in Los Angeles County is in band 1. Suggested action: Standard. FEMA's expected wildfire loss ranks higher here than in 2% of scored California ZIP codes. Risk is similar across the ZIP code. Insurers reported no catastrophe fire or smoke losses here from 2018 to 2023, which alone doesn't show that risk is small. In the latest year, no insurer in the state file reported policies here. Next, follow the normal review process, and check again when the source data changes.
+ZIP code 90079 in Los Angeles County is in band 1. Suggested action: Standard. FEMA's expected wildfire loss here is tied for the lowest in the state, which is an estimate and not proof that a fire can't happen. Risk is similar across the ZIP code. Insurers reported no catastrophe fire or smoke losses here from 2018 to 2023, which alone doesn't show that risk is small. In the latest year, no insurer in the state file reported policies here. Next, follow the normal review process, and check again when the source data changes.
 This memo covers a whole ZIP code. It doesn't set a price or decide on any single home.
 
 90027 | band 2 | Standard | template | PASS

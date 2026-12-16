@@ -47,3 +47,8 @@ def test_action_rule(band, high, expected):
 
 def test_no_band_means_cant_score():
     assert score.action_for(None, None) == "Can't score, refer"
+
+
+def test_share_below_counts_only_strictly_lower_rates():
+    rates = pd.Series([0.0, 0.0, 1.0, 2.0])
+    assert score.share_below(rates).tolist() == [0, 0, 0.5, 0.75]

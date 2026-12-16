@@ -8,7 +8,7 @@ The app is designed for underwriters. No underwriter has been interviewed, and n
 
 ## Why version 2 exists
 
-Version 1 was a five-person class project in May 2026. It showed 283,567 satellite fire detections. I went back to the raw files in December and found 205,057. Version 1 had loaded five of its 11 years twice, which overstated the total by 38%. It also gave each detection a made-up dollar loss and turned that into a price.
+Version 1 was a five-person class project in May 2026. It showed 283,567 satellite fire detections. I went back to the raw files in December and found 205,057. Version 1 had counted five of its 11 years twice, which overstated the total by 38%. It also gave each detection a made-up dollar loss and turned that into a price.
 
 Version 2 replaces the math. It ranks ZIP codes with a public FEMA score, and it checks that ranking against losses that insurers reported to the state.
 
@@ -16,8 +16,9 @@ Version 2 replaces the math. It ranks ZIP codes with a public FEMA score, and it
 
 | Test | Result |
 |---|---|
-| Totals match the state's published totals, for every year and measure | Pass |
+| Totals match the state's published totals, for every year across 10 measures | Pass |
 | Ranks 2021 to 2023 losses at least as well as insurers' own fire scores | Pass: 0.73 against 0.69, and the ranges overlap |
+| The same test over a longer period, 2019 to 2023 | Slightly behind: 0.56 against 0.59, and the ranges overlap |
 | Loss rises with each band | Pass in both periods |
 | Band order holds when any one of the ten largest losses is removed | **Fail:** breaks for 2 of 10 |
 | Paradise, the largest loss in the file, is in a high band | **Miss:** band 3 of 5 |
@@ -41,11 +42,13 @@ Open http://localhost:5000. To run the tests, use `npm test`.
 
 Without a key, the app writes each memo from a template. To use AI, copy `.env.example` to `.env` and add an Anthropic API key. On Replit, add `ANTHROPIC_API_KEY` as a secret instead. The AI writes sentences with placeholders, and the app fills in every number. Limits are five AI memos per visitor each hour and 100 per day.
 
+The app keeps those counts in memory, so a restart clears them. Before you add a key to a public app, set a monthly spending limit for it in the Claude Console. That limit is the one that holds.
+
 To test the AI version on 20 ZIP codes, run `npm run memo:test -- --ai`.
 
 ### Run it on Replit
 
-Import the repository. The `.replit` file sets the run and publish commands. When you publish, set the maximum to one machine, because the memo limits are kept in memory.
+Import the repository. The `.replit` file sets the run and publish commands. When you publish, set the maximum to one machine, because each machine keeps its own memo counts.
 
 ## Rebuild the data
 
@@ -76,7 +79,7 @@ The build stops if a total differs from the state's published total. It takes ab
 | `data/` | The JSON files that the app reads, including the [frozen scores](docs/frozen-scores.md) |
 | `evidence/` | Test scripts and raw results. Every number on the app's evidence page comes from here. |
 | `docs/` | The [brief](docs/brief.md), [decision log](docs/decision-log.md), [test results](docs/test-results.md), and [video script](docs/video-script.md) |
-| `ai-enablement/` | Four reusable [Claude skills](ai-enablement/README.md), rebuilt from my May 2026 playbook |
+| `ai-enablement/` | Four reusable [Claude skills](ai-enablement/README.md), rebuilt from my May 2026 work |
 
 The scripts in `evidence/scripts/` are a record of the tests. They need large downloads that aren't in this repository.
 

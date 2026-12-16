@@ -25,7 +25,7 @@ const DECISIONS = (e: Evidence) => [
   {
     what: "Score ZIP codes, not houses",
     options: "House score, ZIP code score, or both",
-    why: <>The house model looked accurate at {e.house.all.v} on a scale where 1 is perfect and 0.5 is a coin flip. Inspectors often couldn't identify materials after a house burned, so "unknown" gave the answer away. With complete records only, accuracy fell to between {e.house.completeLow.v} and {e.house.completeHigh.v}.</>,
+    why: <>On the 2025 Los Angeles fires, the house model looked accurate at {e.house.all.v}, on a scale where 1 is perfect and 0.5 is a coin flip. Inspectors often couldn't identify materials after a house burned, so "unknown" gave the answer away. With complete records only, that accuracy fell to between {e.house.completeLow.v} and {e.house.completeHigh.v}. On earlier fires that the model hadn't seen, it fell from {e.house.heldOutAll.v} to {e.house.heldOutComplete.v}.</>,
   },
   {
     what: "Don't set a price",
@@ -45,7 +45,7 @@ const DECISIONS = (e: Evidence) => [
   {
     what: "Don't let the AI write numbers",
     options: "AI writes freely, AI writes and a checker compares, or the app fills in every number",
-    why: <>A checker can miss a wrong figure. Here, the AI writes placeholders, and the app rejects any draft with a digit or a number word. Wrong wording is still possible, so a person reads each memo.</>,
+    why: <>A checker can miss a wrong figure. Here, the AI writes placeholders, and the app rejects any draft with a digit or a number word on its list. No list is complete, and wrong wording is still possible, so a person reads each memo.</>,
   },
 ];
 
@@ -63,7 +63,7 @@ function Page({ e }: { e: Evidence }) {
   const r = e.replay;
 
   return (
-    <main id="main" className="page evidence">
+    <div className="page evidence">
       <h1>Evidence and decisions</h1>
       <p className="lede">The score ranks later losses about as well as insurers' own fire scores. Two of its tests fail, and a fire alert failed badly enough to cut. This page shows all of it.</p>
 
@@ -71,7 +71,7 @@ function Page({ e }: { e: Evidence }) {
         <thead><tr><th scope="col">Test</th><th scope="col">Pass mark</th><th scope="col">Result</th><th scope="col">Verdict</th></tr></thead>
         <tbody>
           <tr><th scope="row">Ranks losses from {late.period}</th><td>At least the insurers' {insurers!.gini.v}</td><td>{fema!.gini.v}, ranges overlap</td><td><Mark pass={num(fema!.gini) >= num(insurers!.gini)} /></td></tr>
-          <tr><th scope="row">Loaded totals match the state's</th><td>Every year and measure</td><td>All match</td><td><Mark pass /></td></tr>
+          <tr><th scope="row">Loaded totals match the state's</th><td>Every year, for 10 measures</td><td>All match</td><td><Mark pass /></td></tr>
           <tr><th scope="row">Loss rises with each band</th><td>Every step</td><td>It does, in both periods</td><td><Mark pass /></td></tr>
           <tr><th scope="row">Order holds without any one large loss</th><td>All {e.leaveOneOut.tested.v} ZIP codes</td><td>Breaks for {e.leaveOneOut.broken.v}</td><td><Mark pass={false} /></td></tr>
           <tr><th scope="row">Paradise, the largest loss, is in a high band</th><td>No mark set</td><td>Band {e.paradise.band.v} of 5</td><td><Mark pass={false}>Miss</Mark></td></tr>
@@ -140,14 +140,15 @@ function Page({ e }: { e: Evidence }) {
               <tr><th scope="row">Destroyed homes whose ZIP code was flagged in time</th><td>No mark set</td><td>{r.warned.v}, at most {r.possibly.v}</td><td>Not scored</td></tr>
             </tbody></table>
         </div>
-        <p>The worst fires outran the satellites. {r.inFirst.v} of destroyed homes were already inside their fire's first satellite record. Faster processing isn't enough: with a 4-hour delay instead of 7, the first result rises only to {r.early4h.v}.</p>
+        <p>One fire dominates the home counts. In the 2018 Camp Fire, {Math.round(num(r.campInFirst) * 100)}% of destroyed homes were already inside the first satellite record. Across all the fires, that share was {r.inFirst.v}. Without the Camp Fire, {r.warnedNoCamp.v} of destroyed homes were in a ZIP code flagged in time, and at most {r.possiblyNoCamp.v}.</p>
+        <p>Faster processing isn't enough: with a 4-hour delay instead of 7, the first result rises only to {r.early4h.v}.</p>
         <p>The <Link href="/fires">live fire page</Link> uses the same feed as labeled context.</p>
         <Sources of={[r]} />
       </section>
 
       <section id="v1">
         <h2>Version 1 counted five years of fires twice</h2>
-        <p>Version 1 showed {e.v1.shown.v} satellite fire detections. The raw files hold {e.v1.raw.v}. Files for {e.v1.doubled.v} of {e.v1.years.v} years were loaded twice, which overstated the total by {e.v1.over.v}.</p>
+        <p>Version 1 showed {e.v1.shown.v} satellite fire detections. The raw files hold {e.v1.raw.v}. It counted {e.v1.doubled.v} of {e.v1.years.v} years twice, which overstated the total by {e.v1.over.v}.</p>
         <DoubleCountChart rows={e.v1.rows} />
         <details><summary>Table of values</summary>
           <table className="data"><thead><tr><th scope="col">Year</th><th scope="col">Raw files</th><th scope="col">v1 app</th></tr></thead>
@@ -175,7 +176,7 @@ function Page({ e }: { e: Evidence }) {
         <p>Claude Code ran the data tests, then wrote the pipeline, the app, and the first drafts of the documents from a written plan. The plan fixed the band rule before the build, and I set the alert's pass marks before that test ran. Automated tests compare the data with the state's totals and every number on this page with its results file.</p>
         <p>Inside the app, AI does one job: it drafts the referral memo. It never sees or writes a figure.</p>
         <h3>In the May 2026 team project</h3>
-        <p>I wrote a playbook of 21 ready-to-use Claude setups and shared it with my teammates. I also coached them on using AI in the work they already owned. In December 2026, I rebuilt four of those ideas as reusable Claude skills:</p>
+        <p>I wrote a playbook of 21 ready-to-use Claude setups and shared it with my teammates. I also coached them on using AI in the work they already owned. In December 2026, I turned that work into four reusable Claude skills. The first two come from the playbook, and the other two come from what I did on the project:</p>
         <ul>
           <li><strong>Sprint toolkit:</strong> a 10-minute planning script, stories, a demo script, and a retrospective.</li>
           <li><strong>Customer feedback loop:</strong> capture feedback, re-rank the backlog, and say what changed.</li>
@@ -204,13 +205,13 @@ function Page({ e }: { e: Evidence }) {
           <li>The pass marks are my own proposals, not industry standards.</li>
         </ul>
       </section>
-    </main>
+    </div>
   );
 }
 
 export default function EvidencePage() {
   const e = useJson<Evidence>("/data/evidence.json");
-  if (e.state === "loading") return <main id="main" className="page" aria-busy="true"><p className="quiet">Loading the test results…</p></main>;
-  if (e.state === "failed") return <main id="main" className="page"><h1>The test results didn't load</h1><p>Reload the page to try again.</p></main>;
+  if (e.state === "loading") return <div className="page" aria-busy="true"><p className="quiet">Loading the test results…</p></div>;
+  if (e.state === "failed") return <div className="page"><h1>The test results didn't load</h1><p>Reload the page to try again.</p></div>;
   return <Page e={e.value} />;
 }

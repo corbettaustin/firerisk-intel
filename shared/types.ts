@@ -12,6 +12,7 @@ export interface ZipRow {
   status: "scored" | "cant_score";
   /** FEMA expected yearly wildfire building loss per $1,000 of building value. */
   rate: number | null;
+  /** Share of scored ZIP codes with a strictly lower rate, from 0 to 1. Zero means tied for the lowest. */
   percentile: number | null;
   band: Band | null;
   bandLow: Band | null;

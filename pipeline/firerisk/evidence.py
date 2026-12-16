@@ -156,12 +156,16 @@ def collect(folder):
                    "early", "ever", "noHomes", "warned", "possibly"),
             **read(P, r"4km 4h \| fires flagged 6h\+ before peak\s+(\d+%)", "early4h"),
             **read(P, r"already inside the fire's FIRST satellite record: (\d+%)", "inFirst"),
+            **read(P, r"\n\s+Camp 2018.*\s([\d.]+)\n", "campInFirst"),
+            **read(P, r"Without the Camp Fire: homes warned (\d+%), possibly (\d+%)", "warnedNoCamp", "possiblyNoCamp"),
             **read(P, r"destroyed 2018-2021: (\d+) \|[^|]*\| fires: (\d+) of", "homes", "fires"),
         },
         "house": {
             "all": read(R, r"all records boosted trees[^\n]*? AUC ([\d.]+) Brier", "auc")["auc"],
             "completeLow": read(R, r"complete records boosted trees[^\n]*? AUC ([\d.]+) Brier", "auc")["auc"],
             "completeHigh": read(R, r"complete records logistic[^\n]*? AUC ([\d.]+) Brier", "auc")["auc"],
+            "heldOutAll": read(R, r"\nbuilding \+ year built\s+held-out fires\s+n=\d+ AUC=([\d.]+)", "auc")["auc"],
+            "heldOutComplete": read(R, r"\ncomplete records only, \+ year built\s+held-out fires\s+n=\d+ AUC=([\d.]+)", "auc")["auc"],
             **read(R, r"destroyed with any unknown (0\.\d{3})\d* survived with any unknown (0\.\d{3})\d*", "destroyedUnknown", "survivedUnknown"),
         },
         "satellite": [

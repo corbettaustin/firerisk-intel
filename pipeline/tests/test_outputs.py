@@ -1,6 +1,8 @@
 """Checks on the committed files. These run from a clean clone without the raw data."""
+import bisect
 import collections
 import json
+import re
 
 import pytest
 
@@ -93,3 +95,17 @@ def test_every_evidence_number_appears_in_its_results_file(root):
         text = (root / "evidence" / leaf["file"]).read_text(encoding="utf-8")
         assert leaf["quote"] in text, path
         assert leaf["v"] in leaf["quote"], path
+
+
+def test_rank_text_is_true_for_every_zip(scores):
+    """"Ranks higher than X%" has to count only ZIP codes with a strictly lower rate."""
+    rows = [z for z in scores["zips"] if z["status"] == "scored"]
+    rates = sorted(z["rate"] for z in rows)
+    for z in rows:
+        assert z["percentile"] == bisect.bisect_left(rates, z["rate"]) * 10000 // len(rates) / 10000, z["zip"]
+        assert z["percentile"] < 1
+        claims = re.findall(r"than (?:in )?(\d+)% of", " ".join([z["mainReason"], *z["reasons"]]))
+        assert (z["percentile"] == 0) == (z["rate"] == 0), z["zip"]
+        if z["rate"] == 0:
+            assert not claims, z["zip"]
+        assert all(int(c) == int(round(z["percentile"] * 10000) // 100) for c in claims), z["zip"]

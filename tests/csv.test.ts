@@ -55,6 +55,18 @@ describe("parsePortfolio", () => {
     expect(parsePortfolio(big).errors).toEqual(["The file has 5,001 rows. The limit is 5,000."]);
   });
 
+  it("refuses an amount that the commas split into extra cells", () => {
+    const r = parsePortfolio("zip,insured_value\n95969,$1,200,000\n90265,500000,\n");
+    expect(r.rows).toEqual([{ zip: "90265", insuredValue: 500000 }]);
+    expect(r.errors).toEqual(['Row 2: there are more values than headings. If an amount has commas, put quotes around it, such as "1,200,000".']);
+  });
+
+  it("refuses a comma that isn't a thousands separator", () => {
+    const r = parsePortfolio("zip;insured_value\n95969;1200000,50\n90265;1,200,000.50\n90210;12,00");
+    expect(r.rows).toEqual([{ zip: "90265", insuredValue: 1200000.5 }]);
+    expect(r.errors).toHaveLength(2);
+  });
+
   it("does not misread a decimal or scientific value", () => {
     expect(parsePortfolio("zip,insured_value\n95969,1234.56").rows[0]?.insuredValue).toBe(1234.56);
     expect(parsePortfolio("zip,insured_value\n95969,1e9").errors).toHaveLength(1);

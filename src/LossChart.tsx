@@ -32,7 +32,7 @@ export function LossChart({ row }: { row: ZipRow }) {
         <li><i style={{ background: "var(--premium)" }} />Premium, every peril</li>
       </ul>
       <div className="chart" ref={ref}>
-        <svg width={width} height={H} role="img" aria-label="Loss and premium by year. The table that follows has every value.">
+        <svg width={width} height={H} role="group" aria-label="Loss and premium by year. The table that follows has every value.">
           {y.ticks(4).map((t) => (
             <g key={t}>
               <line x1={LEFT} x2={width} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} />

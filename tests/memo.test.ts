@@ -32,7 +32,8 @@ describe("memo checks", () => {
     expect(problems(GOOD + " Ⅳ")[0]).toMatch(/digit/);
   });
 
-  it.each(["three", "Twelve", "forty-two", "a hundred", "billions", "half", "a quarter", "twice", "a dozen", "zero", "second", "percent"])(
+  it.each(["three", "Twelve", "forty-two", "a hundred", "billions", "half", "a quarter", "twice", "a dozen", "zero", "second", "percent",
+    "tenfold", "two-fold", "a couple", "a pair", "the twentieth percentile", "an eleventh", "a hundredth"])(
     "rejects the spelled-out number in %j", (word) => {
       expect(problems(`${GOOD} It is ${word} of the total.`).join()).toMatch(/spelled-out number/);
     });
@@ -58,8 +59,16 @@ describe("memo checks", () => {
   it.each([
     "We should raise the premium here.", "A surcharge is fair.", "Apply a lower rate.", "Decline new policies.",
     "This house is at risk.", "Nonrenew the policies.", "The home at this address is exposed.", "The area is low risk.", "It is safe.",
+    "Insurers here should charge extra.", "Insurers should stop writing here.", "Do not insure here.", "Avoid writing policies here.", "Exclude wildfire from new policies.",
   ])("rejects pricing, a decision, or a claim about one house: %s", (bad) => {
     expect(problems(`${GOOD} ${bad}`).join()).toMatch(/price|decision|single house|safe/);
+  });
+
+  it("rejects a dollar figure under the wrong label", () => {
+    expect(problems(`${GOOD} The premium here is {{cat_loss_total}}.`).join()).toMatch(/cat_loss_total.*loss/);
+    expect(problems(`${GOOD} Insurers collected {{cat_loss_total}} in premium and reported {{premium_2023}} in losses.`)).toHaveLength(2);
+    expect(problems(`${GOOD} That compares with {{insured_value_2023}}.`).join()).toMatch(/insured_value_2023/);
+    expect(problems(`${GOOD} Insurers covered {{insured_value_2023}} of value across {{policies_2023}} policies.`)).toEqual([]);
   });
 
   it("rejects memos that are far too short or long", () => {
@@ -73,6 +82,19 @@ describe("prompt", () => {
     const { user } = buildPrompt(paradise);
     expect(user.replace(/\{\{\w+\}\}/g, "")).not.toMatch(/\p{N}/u);
     expect(user).toContain("{{premium_2023}}");
+  });
+});
+
+describe("FEMA rank", () => {
+  it("leaves the rank out when a ZIP code is tied for the lowest expected loss", () => {
+    const zero = zip("90001");
+    expect(facts(zero).map((f) => f.name)).not.toContain("fema_rank");
+    expect(templateMemo(zero)).toContain("tied for the lowest");
+    expect(buildPrompt(zero).user).toMatch(/lowest/);
+  });
+
+  it("never says a ZIP code ranks higher than all of them", () => {
+    expect(facts(zip("91931")).find((f) => f.name === "fema_rank")?.value).toBe("99%");
   });
 });
 
@@ -114,7 +136,7 @@ describe("draftMemo", () => {
   });
 
   it("has a template that passes its own checks, scored or not", () => {
-    for (const z of [paradise, unscored]) expect(findProblems(templateMemo(z), facts(z))).toEqual([]);
+    for (const z of [paradise, unscored, zip("90001"), zip("92247")]) expect(findProblems(templateMemo(z), facts(z))).toEqual([]);
   });
 });
 

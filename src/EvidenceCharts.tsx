@@ -13,7 +13,7 @@ export function RankingChart({ rows, period }: { rows: RankRow[]; period: string
   const [on, setOn] = useState<number | null>(null);
   return (
     <div className="chart" ref={ref}>
-      <svg width={width} height={height} role="img" aria-label={`Ranking quality on losses from ${period}. The table that follows has every value.`}>
+      <svg width={width} height={height} role="group" aria-label={`Ranking quality on losses from ${period}. The table that follows has every value.`}>
         {[-0.5, 0, 0.5, 1].map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={top} y2={height - 24} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} />
@@ -55,7 +55,7 @@ export function DoubleCountChart({ rows }: { rows: Evidence["v1"]["rows"] }) {
         <li><i style={{ background: "var(--loss)" }} />Counted a second time in v1</li>
       </ul>
       <div className="chart" ref={ref}>
-        <svg width={width} height={H} role="img" aria-label="Satellite detections by year, raw files against v1. The table that follows has every value.">
+        <svg width={width} height={H} role="group" aria-label="Satellite detections by year, raw files against v1. The table that follows has every value.">
           {[0, 25_000, 50_000, 75_000, 100_000].map((t) => (
             <g key={t}>
               <line x1={left} x2={width} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} />

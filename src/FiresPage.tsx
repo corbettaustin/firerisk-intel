@@ -46,6 +46,7 @@ function Fires({ feed, shapes }: { feed: FireResponse; shapes: ShapesFile["featu
   }), [inside, mine, shapes]);
   const nearZips = useMemo(() => new Set(list.flatMap((f) => f.near.map((n) => n.zip))), [list]);
   const selected = inside.find((f) => f.id === selectedId) ?? null;
+  const when = feed.state === "saved" ? "in the 7 days before that" : "in the last 7 days";
   const whose = portfolio.isSample ? "sample portfolio" : "portfolio";
 
   return (
@@ -53,8 +54,8 @@ function Fires({ feed, shapes }: { feed: FireResponse; shapes: ShapesFile["featu
       <Status feed={feed} />
       {feed.state !== "unavailable" && (
         <p className="answer">
-          {inside.length === 0 ? <><strong>No tracked fires in California in the last 7 days.</strong> That is normal outside fire season.</>
-            : <><strong>{inside.length === 1 ? "1 fire" : `${inside.length} fires`} tracked in California in the last 7 days.</strong>{" "}
+          {inside.length === 0 ? <><strong>No tracked fires in California {when}.</strong> That is normal outside fire season.</>
+            : <><strong>{inside.length === 1 ? "1 fire" : `${inside.length} fires`} tracked in California {when}.</strong>{" "}
               {nearZips.size === 0 ? `None is within 10 km of a ${whose} ZIP code.` : `${nearZips.size === 1 ? "1 ZIP code" : `${nearZips.size} ZIP codes`} in the ${whose} ${nearZips.size === 1 ? "is" : "are"} within 10 km.`}</>}
         </p>
       )}
@@ -97,12 +98,12 @@ export default function FiresPage() {
   const feed = useJson<FireResponse>("/api/fires");
   const shapes = useJson<ShapesFile>("/data/zip_shapes.json");
   return (
-    <main id="main" className="page">
+    <div className="page">
       <h1>Live fires in California</h1>
       <p className="context"><strong>Context, not an alert.</strong> I tested this feed as an early warning, and it failed. <Link href="/evidence#replay">See the test</Link></p>
       {shapes.state === "failed" ? <p className="problem">The map data didn't load. Reload the page to try again.</p>
         : feed.state === "loading" || shapes.state === "loading" ? <p className="quiet" aria-busy="true">Asking NASA for the latest fires…</p>
           : <Fires shapes={shapes.value.features} feed={feed.state === "ready" ? feed.value : { state: "unavailable", fetchedAt: null, lastPass: null, fires: [] }} />}
-    </main>
+    </div>
   );
 }

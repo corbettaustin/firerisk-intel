@@ -33,7 +33,7 @@ export function checkMemo(memo: MemoResponse, z: ZipRow): string[] {
     const step = unit === 1 ? 0.5 : unit / 20;
     return dollars.some((d) => Math.abs(d - value) <= step * 1.0001);
   });
-  take(/(\d+)%/g, (m) => z.percentile !== null && Math.floor(z.percentile * 100) === Number(m[1]));
+  take(/(\d+)%/g, (m) => z.percentile! > 0 && Math.trunc(Math.round(z.percentile! * 10_000) / 100) === Number(m[1]));
   take(/([\d.]+) out of 4/g, (m) => score !== null && Math.abs(score - Number(m[1])) <= 0.05001);
   take(/\d[\d,]*(?:\.\d+)?/g, (m) => plain.includes(Number(m[0].replace(/,/g, ""))));
 

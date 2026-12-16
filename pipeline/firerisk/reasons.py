@@ -15,11 +15,10 @@ def _main(r):
     if r["status"] == "cant_score":
         return ("The Census maps no area for this ZIP code, as with many PO box ZIP codes. "
                 "FEMA's data can't be matched, so there is no score.")
-    pct = int(r["pct"] * 100)
-    if pct == 0:
-        base = "FEMA's expected wildfire loss here is among the smallest in California"
-    else:
-        base = f"FEMA's expected wildfire loss ranks higher here than in {pct}% of scored California ZIP codes"
+    if r["below"] == 0:
+        return ("FEMA's file puts expected wildfire building loss at zero here. "
+                "That is an estimate, not proof that a fire can't happen.")
+    base = f"FEMA's expected wildfire loss ranks higher here than in {r['below']}% of scored California ZIP codes"
     if r["band"] <= 3 and r["bandHigh"] >= 4:
         return f"{base}, and parts of it rank as high as band {r['bandHigh']}."
     return base + "."
@@ -66,7 +65,7 @@ def short_reason(r):
     elif r["band"] < 3:
         text = "Lower half in California for expected wildfire loss"
     else:
-        text = f"Higher expected wildfire loss than {int(r['pct'] * 100)}% of ZIP codes"
+        text = f"Higher expected wildfire loss than {r['below']}% of ZIP codes"
     if r["lossRank"] == 1:
         return text + "; largest past loss in the state file"
     if r["lossRank"] and r["lossRank"] <= 10:

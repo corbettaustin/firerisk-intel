@@ -461,6 +461,21 @@
    "file": "RESULTS_11_replay.txt",
    "quote": "Homes already inside the fire's FIRST satellite record: 52%"
   },
+  "campInFirst": {
+   "v": "0.84",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "Camp 2018-11-08 13:30:00 2018-11-08 13:30:00 2018-11-08 13:30:00 13963.0    0.01      0.16             0.84"
+  },
+  "warnedNoCamp": {
+   "v": "33%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "Without the Camp Fire: homes warned 33%, possibly 41% (of 9835)"
+  },
+  "possiblyNoCamp": {
+   "v": "41%",
+   "file": "RESULTS_11_replay.txt",
+   "quote": "Without the Camp Fire: homes warned 33%, possibly 41% (of 9835)"
+  },
   "homes": {
    "v": "24393",
    "file": "RESULTS_11_replay.txt",
@@ -487,6 +502,16 @@
    "v": "0.69",
    "file": "RESULTS.txt",
    "quote": "complete records logistic train 18974 0.173 test 11483 actual 0.198 predicted 0.173 AUC 0.69 Brier 0.149 | by fire {'Eaton': (6729, 0.71), 'Palisades': (4754, 0.711)}"
+  },
+  "heldOutAll": {
+   "v": "0.912",
+   "file": "RESULTS.txt",
+   "quote": "building + year built                      held-out fires  n=77683 AUC=0.912 Brier=0.115 (base 0.250) | within-fire AUC median=0.908 over 38 fires"
+  },
+  "heldOutComplete": {
+   "v": "0.841",
+   "file": "RESULTS.txt",
+   "quote": "complete records only, + year built        held-out fires  n=42288 AUC=0.841 Brier=0.157 (base 0.227) | within-fire AUC median=0.754 over 27 fires"
   },
   "destroyedUnknown": {
    "v": "0.801",

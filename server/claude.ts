@@ -8,7 +8,8 @@ export const DEFAULT_MODEL = "claude-haiku-5-5";
 export function memoWriter(env: NodeJS.ProcessEnv): Generate | null {
   const apiKey = env.ANTHROPIC_API_KEY?.trim();
   if (!apiKey) return null;
-  const client = new Anthropic({ apiKey, timeout: 25_000, maxRetries: 1 });
+  // One memo makes two calls at most: a draft, and a second one if the first fails its checks.
+  const client = new Anthropic({ apiKey, timeout: 25_000, maxRetries: 0 });
   const model = env.MEMO_MODEL?.trim() || DEFAULT_MODEL;
   return async ({ system, user }) => {
     const reply = await client.messages.create({

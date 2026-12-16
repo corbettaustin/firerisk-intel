@@ -5,12 +5,16 @@ I froze these scores on Dec 16, 2026, so that later losses can prove them right 
 | Item | Value |
 |---|---|
 | File | [`data/scores_v2.json`](../data/scores_v2.json) |
-| Version | 2.0.0 |
-| SHA-256 | `282076c1eae2767a00d7b73185e24d58543ce63def71ce73fe40fec0e8affa32` |
+| Version | 2.0.1 |
+| SHA-256 | `5021d5750e2ffce7c2d08f12dcd7c36010cf89ce82b0fceb3b229ae01558536e` |
 | Losses in the file | 2018 to 2023 |
 | Next check | The state's next release, which should add losses from 2024 and 2025 |
 
 SHA-256 is a fingerprint of a file. If one character changes, the fingerprint changes.
+
+## Earlier version
+
+I froze version 2.0.0 earlier the same day, before anything was public. A review then found that its text counted tied ZIP codes as lower, so 2.0.1 replaced it. The bands, actions, and losses are identical. The expected-loss rates are the same values with more digits. The hash of 2.0.0 was `282076c1eae2767a00d7b73185e24d58543ce63def71ce73fe40fec0e8affa32`, and the file is in the Git history.
 
 ## Check the file yourself
 

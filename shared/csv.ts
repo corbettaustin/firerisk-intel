@@ -56,6 +56,10 @@ export function parsePortfolio(text: string): ParsedPortfolio {
   const seen = new Map<string, { row: PortfolioRow; n: number }>();
   for (const { line, n } of body) {
     const cells = splitLine(line, sep);
+    if (cells.slice(heads.length).some((c) => c !== "")) {
+      out.errors.push(`Row ${n}: there are more values than headings. If an amount has commas, put quotes around it, such as "1,200,000".`);
+      continue;
+    }
     const rawZip = cells[zipCol] ?? "";
     const rawValue = cells[valueCol] ?? "";
     const zip = /^(\d{5})(-\d{4})?$/.exec(rawZip)?.[1];
@@ -67,12 +71,13 @@ export function parsePortfolio(text: string): ParsedPortfolio {
       out.errors.push(`Row ${n}: insured value is missing.`);
       continue;
     }
-    const digits = rawValue.replace(/[$,\s]/g, "");
-    if (!/^-?\d+(\.\d+)?$/.test(digits)) {
+    const amount = rawValue.replace(/[$\s]/g, "");
+    // Commas may only separate thousands, so "1200000,50" is refused and not read as 120,000,050.
+    if (!/^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(amount)) {
       out.errors.push(`Row ${n}: "${clip(rawValue)}" is not a dollar amount.`);
       continue;
     }
-    const insuredValue = Number(digits);
+    const insuredValue = Number(amount.replace(/,/g, ""));
     if (!(insuredValue > 0)) {
       out.errors.push(`Row ${n}: insured value must be more than zero, not "${clip(rawValue)}".`);
       continue;

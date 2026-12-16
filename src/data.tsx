@@ -58,8 +58,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [scores, sample, own]);
 
   if (scores.state === "failed" || sample.state === "failed") {
-    return <main className="page"><h1>The data didn't load</h1><p>Check your connection, then reload the page.</p></main>;
+    return <div className="page"><h1>The data didn't load</h1><p>Check your connection, then reload the page.</p></div>;
   }
-  if (!value) return <main className="page" aria-busy="true"><p className="quiet">Loading 2,105 ZIP codes…</p></main>;
+  if (!value) return <div className="page" aria-busy="true"><p className="quiet">Loading 2,105 ZIP codes…</p></div>;
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

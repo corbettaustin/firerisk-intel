@@ -47,7 +47,7 @@ The 20 ZIP codes cover all five bands and four without a score. The memos are in
 | Someone else can run the repository from the README alone | **Partly.** A clean clone works. No other person has tried it. | Clean clone test in this file |
 | If NASA's service is down, the map shows saved data with its time, or says "unavailable" | Pass | Automated tests, and both cases in a browser |
 | The AI memo passes a published test of at least 20 ZIP codes | **Partly.** The template passes. The AI version is untested. | Memo test in this file |
-| The AI key stays in Replit's secret storage, and the memo button has a daily limit | **Partly.** The limits work. No key exists yet. | Automated tests |
+| The AI key stays in Replit's secret storage, and the memo button has a daily limit | **Partly.** The limits work, but a restart clears them. No key exists yet. | Automated tests, and [decision 12](decision-log.md) |
 
 ## Browser checks
 
@@ -69,6 +69,15 @@ To repeat the feed cases, build the app and run `npm run try:feed -- down`, `emp
 
 Problems found this way and fixed: pages returned an error when the project sat in a folder with a dot in its name, negative amounts showed as "$-257,650," and a screen reader would have heard "0 fires" while the feed was down.
 
+## Independent review
+
+A second AI agent, which hadn't seen the build, reviewed the finished branch. It found no critical bugs and these problems, all fixed:
+
+- The ranking text counted ties as lower, so it overstated the rank of 205 ZIP codes. I corrected the file and froze it again.
+- A pasted amount such as `$1,200,000` without quotes loaded as $1. The app now refuses the row and says why.
+- The memo checks let through number words such as "tenfold," advice to insurers, and a loss labeled as premium.
+- The app's text left out results that mattered, such as a better score for the house model and the weight of one fire in the replay.
+
 ## Clean clone test
 
 I split `firerisk-intel/` into its own repository, cloned it into an empty folder, and followed the README.
@@ -76,13 +85,14 @@ I split `firerisk-intel/` into its own repository, cloned it into an empty folde
 | Step | Result |
 |---|---|
 | `npm ci` | No known vulnerabilities |
-| `npm test` | 117 of 117 pass |
+| `npm test` | 138 of 138 pass |
 | `npm run build`, then `npm start` | The app starts and the home page loads |
 | `npm run freeze:check` | The hash matches |
-| `python -m pytest pipeline/tests` | 35 pass. 3 are skipped, because they need the raw downloads. |
+| `python -m pytest pipeline/tests` | 38 pass. 3 are skipped, because they need the raw downloads. |
 
 ## Not tested
 
+- Whether Replit passes each visitor's address to the app. If it doesn't, all visitors share one memo limit.
 - Replit. The configuration follows its documentation and hasn't been run there. The documentation shows the `nodejs-20` module and doesn't mention `nodejs-22`, which this project uses. If Replit rejects it, change that line in `.replit`.
 - The AI memo with a real key.
 - Safari, Firefox, and a real screen reader.

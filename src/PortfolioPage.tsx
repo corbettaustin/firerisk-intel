@@ -113,7 +113,7 @@ export function PortfolioPage() {
   const setKey = (key: SortKey) => setSort((o) => ({ key, down: o.key === key ? !o.down : key !== "zip" && key !== "county" }));
 
   return (
-    <main id="main" className="page">
+    <div className="page">
       <h1 ref={heading} tabIndex={-1}>{s.look} of {s.total.toLocaleString("en-US")} ZIP {s.total === 1 ? "code needs" : "codes need"} a closer look</h1>
       <p className="lede">
         They hold {percent(s.lookShare)} of the insured value. FireRisk Intel ranks California ZIP codes by expected wildfire loss,
@@ -173,6 +173,6 @@ export function PortfolioPage() {
       </table>
       {shown.length === 0 && <p className="quiet">No ZIP codes have this action.</p>}
       <p className="quiet">Band 1 is the lowest expected wildfire loss in California, and band 5 is the top 10%. Select a ZIP code to see the reasons behind its band.</p>
-    </main>
+    </div>
   );
 }

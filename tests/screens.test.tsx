@@ -97,6 +97,30 @@ describe("ZIP page", () => {
   });
 });
 
+describe("moving between pages", () => {
+  it("moves focus to the new page and changes the title", async () => {
+    await open("/", /closer look/);
+    expect(document.title).toBe("Portfolio check | FireRisk Intel");
+    fireEvent.click(screen.getByRole("link", { name: "Evidence" }));
+    await screen.findByRole("heading", { level: 1, name: /Evidence/ });
+    expect(document.activeElement?.id).toBe("main");
+    expect(document.title).toBe("Evidence and decisions | FireRisk Intel");
+  });
+
+  it("gives the skip link a target while data loads and when it fails", () => {
+    vi.stubGlobal("fetch", () => new Promise(() => {}));
+    render(<App />);
+    expect(document.querySelectorAll("main#main")).toHaveLength(1);
+  });
+
+  it("says when a ZIP code is tied for the lowest expected loss", async () => {
+    await open("/zip/90001", /90001/);
+    expect(document.body.textContent).toMatch(/expected wildfire building loss at zero/);
+    expect(screen.getByRole("img", { name: /Tied for the lowest/ })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/higher (here )?than (in )?\d+%/);
+  });
+});
+
 describe("live fires", () => {
   it("says a day with no fires is normal", async () => {
     await open("/fires", /Live fires/);
@@ -115,7 +139,9 @@ describe("live fires", () => {
   it("labels a saved result with its time", async () => {
     fires = { ...live, state: "saved" };
     await open("/fires", /Live fires/);
-    expect((await screen.findByText(/last saved result/)).textContent).toMatch(/Dec 16/);
+    expect((await screen.findByText(/last saved result/)).textContent).toMatch(/Dec 16, 2026/);
+    expect(screen.getByText(/in the 7 days before that/)).toBeTruthy();
+    expect(screen.queryByText(/in the last 7 days/)).toBeNull();
   });
 
   it("gives each zoom button its own name", async () => {

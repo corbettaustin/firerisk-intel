@@ -27,6 +27,12 @@ def percentile(rates):
     return rates.rank(pct=True, method="average")
 
 
+def share_below(rates):
+    """Share of ZIPs with a strictly lower rate, rounded down to four decimals. Ties never count as lower."""
+    below = np.searchsorted(np.sort(rates.values), rates.values, side="left")
+    return pd.Series(below * 10000 // len(rates) / 10000, index=rates.index)
+
+
 def assign_bands(rates):
     return pd.cut(percentile(rates), CUTS, labels=LABELS, include_lowest=True).astype(int)
 

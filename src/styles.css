@@ -242,3 +242,6 @@ table { border-collapse: collapse; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+
+/* Focus moves here after a page change. It is not a control, so it has no ring. */
+#main:focus { outline: none; }

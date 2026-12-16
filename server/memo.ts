@@ -1,3 +1,4 @@
+import { rankPercent } from "../shared/portfolio";
 import type { MemoResponse, ZipRow } from "../shared/types";
 
 /** Sends one prompt to the model and returns its text. Throws if there is no usable reply. */
@@ -25,8 +26,8 @@ export function facts(z: ZipRow): MemoFact[] {
     z.band ? { name: "band", value: String(z.band), meaning: "the risk band; a higher band means higher expected wildfire loss" } : null,
     z.bandLow ? { name: "band_low", value: String(z.bandLow), meaning: "the band of the lowest-risk parts of the ZIP code" } : null,
     z.bandHigh ? { name: "band_high", value: String(z.bandHigh), meaning: "the band of the highest-risk parts of the ZIP code" } : null,
-    z.percentile !== null
-      ? { name: "fema_rank", value: `${Math.floor(z.percentile * 100)}%`, meaning: "share of scored California ZIP codes with lower expected wildfire loss, according to FEMA" }
+    z.percentile
+      ? { name: "fema_rank", value: `${rankPercent(z.percentile)}%`, meaning: "share of scored California ZIP codes with lower expected wildfire loss, according to FEMA" }
       : null,
     { name: "insured_value_2023", value: usd(z.insuredValue[LATEST]), meaning: "value that insurers covered here in the latest year of the state file" },
     { name: "premium_2023", value: usd(z.premium[LATEST]), meaning: "premium collected here in the latest year, for every peril and not only wildfire" },
@@ -46,14 +47,42 @@ const NUMBER_WORDS = new RegExp(
   `\\b(zero|${ONES}|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|` +
   "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|billions?|trillions?|dozens?|" +
   "half|halves|thirds?|quarters?|tenths?|fifths?|once|twice|thrice|doubles?|doubled|triples?|tripled|quadruple[ds]?|percent|percentage|" +
-  "first|second|fourth|sixth|seventh|eighth|ninth|tenth)\\b", "i");
+  "first|second|fourth|sixth|seventh|eighth|ninth|tenth|percentiles?|couple|pair|[a-z]+-?fold|" +
+  "(eleven|twelf|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twentie|thirtie|fortie|fiftie|sixtie|seventie|eightie|ninetie|hundred|thousand|million)ths?)\\b", "i");
 const BANNED: [RegExp, string][] = [
   [/\b(rates?|rated|rating|pricing|prices?|priced|surcharges?|discounts?|multipliers?|deductibles?)\b/i, "talks about price"],
+  [/\b(charge[sd]?|charging)\b/i, "talks about price"],
   [/\b(rais\w+|increas\w+|lower\w*|reduc\w+|adjust\w*|chang\w+|cut\w*|higher|additional|more)\b[^.]{0,40}\bpremiums?\b/i, "suggests a price change"],
   [/\b(declin\w+|den(y|ies|ied)|reject\w*|approv\w+|accept\w*|non-?renew\w*|cancel\w*|refus\w+)\b/i, "makes a coverage decision"],
+  [/\b(stop\w*|halt\w*|paus\w*|avoid\w*|do not|don't|never|no longer)\b[^.]{0,20}\b(insur\w+|writ\w+|cover\w*|underwrit\w+)\b/i, "makes a coverage decision"],
+  [/\b(insurers?|underwriters?|carriers?)\b[^.]{0,20}\b(should|must|need to|ought)\b/i, "makes a coverage decision"],
+  [/\b(exclud\w+|withdraw\w*|terminat\w+)\b/i, "makes a coverage decision"],
   [/\b(this|that|the|a|an|any|each|every|single|individual|specific)\s+(house|home|property|dwelling|building|structure|address|homeowner)\b/i, "makes a claim about a single house"],
   [/\b(safe|safely|no risk|low risk|low-risk|little risk|minimal risk)\b/i, "calls the area safe or low risk"],
 ];
+/** Words that have to sit closest to each dollar figure and count, so a loss can't be presented as premium. */
+const LABELS: Record<string, RegExp> = {
+  cat_loss_total: /\bloss(es)?\b/gi, premium_2023: /\bpremiums?\b/gi,
+  insured_value_2023: /\b(values?|insured|covered|coverage)\b/gi, policies_2023: /\bpolic(y|ies)\b/gi,
+};
+
+function mislabeled(draft: string): string[] {
+  const out: string[] = [];
+  for (const sentence of draft.split(/(?<=[.!?])\s/)) {
+    const labels = Object.entries(LABELS).flatMap(([name, words]) =>
+      [...sentence.replace(PLACEHOLDER, (m) => "_".repeat(m.length)).matchAll(words)].map((m) => ({ name, start: m.index, end: m.index + m[0].length })));
+    for (const m of sentence.matchAll(PLACEHOLDER)) {
+      if (!LABELS[m[1]!]) continue;
+      const gap = (l: { start: number; end: number }) => (l.end <= m.index ? m.index - l.end : l.start - m.index - m[0].length);
+      const nearest = labels.sort((a, b) => gap(a) - gap(b))[0];
+      if (nearest?.name !== m[1]) out.push(`puts {{${m[1]}}} beside the wrong label; name it as ${LABEL_HINTS[m[1]!]} right next to the placeholder`);
+    }
+  }
+  return out;
+}
+const LABEL_HINTS: Record<string, string> = {
+  cat_loss_total: "losses", premium_2023: "premium", insured_value_2023: "insured value", policies_2023: "policies",
+};
 const MIN_WORDS = 50;
 const MAX_WORDS = 190;
 
@@ -71,6 +100,7 @@ export function findProblems(draft: string, allowed: MemoFact[]): string[] {
   if (!draft.includes("Suggested action: {{action}}.")) out.push('is missing the exact text "Suggested action: {{action}}."');
   for (const need of ["zip", "band"]) if (names.has(need) && !used.includes(need)) out.push(`never uses {{${need}}}`);
   for (const [pattern, why] of BANNED) if (pattern.test(prose)) out.push(why);
+  out.push(...mislabeled(draft));
   const words = draft.trim().split(/\s+/).length;
   if (words < MIN_WORDS || words > MAX_WORDS) out.push(`has ${words} words; the limit is ${MIN_WORDS} to ${MAX_WORDS}`);
   return out;
@@ -84,12 +114,13 @@ Write about 120 words of plain text in a single paragraph, without a heading or 
 
 Include this exact sentence early in the memo: Suggested action: {{action}}.
 
-Write about the ZIP code as a whole. Leave out prices, rates, coverage decisions, and statements about a particular house. Don't describe the area as safe or low risk. State only what the request tells you, and end with what a reviewer should look at next.`;
+Write about the ZIP code as a whole. Name each dollar figure right next to its placeholder, as losses, premium, or insured value. Leave out prices, rates, coverage decisions, advice to insurers, and statements about a particular house. Don't describe the area as safe or low risk. State only what the request tells you, and end with what a reviewer should look at next.`;
 
 export function buildPrompt(z: ZipRow): { system: string; user: string } {
   const largest = /past loss/.test(z.mainReason);
   const situation = z.status === "scored"
     ? [
+        ...(z.percentile ? [] : ["FEMA's expected wildfire loss here is tied for the lowest in the state. That is an estimate, not proof that a fire can't happen."]),
         z.bandHigh! > z.band! || z.bandLow! < z.band! ? "Risk is uneven inside this ZIP code." : "Risk is similar across this ZIP code.",
         total(z) === 0 ? "Insurers reported no catastrophe fire or smoke losses here. That alone doesn't show that risk is small."
           : largest ? "The past losses are among the largest in the state file." : "Insurers reported some catastrophe fire or smoke losses here.",
@@ -112,11 +143,14 @@ export function templateMemo(z: ZipRow): string {
     return `${place} has no score. Suggested action: {{action}}. The Census maps no area for this ZIP code, so FEMA's data can't be matched to it. ${losses} ${exposure} Next, get the street addresses, and review them under the ZIP code where the buildings stand.`;
   }
   const spread = z.bandLow === z.bandHigh ? "Risk is similar across the ZIP code." : "Risk is uneven: parts of the ZIP code range from band {{band_low}} to band {{band_high}}.";
+  const rank = z.percentile
+    ? "FEMA's expected wildfire loss ranks higher here than in {{fema_rank}} of scored California ZIP codes."
+    : "FEMA's expected wildfire loss here is tied for the lowest in the state, which is an estimate and not proof that a fire can't happen.";
   const insurers = z.insurerFireScore === null ? "" : " Insurers' own average fire score for the area was {{insurer_fire_score}}.";
   const next = z.action === "Standard"
     ? "Next, follow the normal review process, and check again when the source data changes."
     : "Next, look at where the policies sit inside the ZIP code, recent fire history, and how much insured value is concentrated there.";
-  return `${place} is in band {{band}}. Suggested action: {{action}}. FEMA's expected wildfire loss ranks higher here than in {{fema_rank}} of scored California ZIP codes. ${spread} ${losses} ${exposure}${insurers} ${next}`;
+  return `${place} is in band {{band}}. Suggested action: {{action}}. ${rank} ${spread} ${losses} ${exposure}${insurers} ${next}`;
 }
 
 /** The app adds this line to every memo, so it never depends on the model. */

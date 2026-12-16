@@ -29,7 +29,7 @@ It doesn't set prices, score houses, predict fires, or send alerts. Each one was
 | Question | Measure | Status |
 |---|---|---|
 | Is the data right? | Totals equal the state's totals | Met |
-| Does the ranking hold up? | Gini at or above insurers' 2020 fire score, on 2021 to 2023 losses | Met: 0.73 against 0.69 |
+| Does the ranking hold up? | Gini at or above insurers' 2020 fire score, on 2021 to 2023 losses | Met: 0.73 against 0.69. Over 2019 to 2023, it was slightly behind, at 0.56 against 0.59. |
 | Will it hold up on new losses? | The same test on 2024 and 2025 losses | Waiting for the state's next file |
 | Can a visitor understand it in a minute? | No measure yet | Open risk |
 

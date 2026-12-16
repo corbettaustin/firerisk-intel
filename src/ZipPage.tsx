@@ -16,7 +16,7 @@ const ACTION_TEXT = {
 function NotInFile({ zip }: { zip: string }) {
   const valid = /^\d{5}$/.test(zip);
   return (
-    <main id="main" className="page">
+    <div className="page">
       <p className="crumb"><Link href="/">Portfolio check</Link></p>
       <h1>{valid ? zip : "That isn't a ZIP code"}</h1>
       {valid ? (
@@ -25,13 +25,13 @@ function NotInFile({ zip }: { zip: string }) {
           <p>This ZIP code isn't in the state's file of insured California ZIP codes. It may be outside California, or no insurer in the file covers homes there. {ACTION_TEXT["Can't score, refer"]}</p>
         </>
       ) : <p>A ZIP code has five digits. Use the search box at the top of the page.</p>}
-    </main>
+    </div>
   );
 }
 
 function mixText(z: ZipRow): string {
   if (z.bandLow === z.bandHigh) return `This ZIP code is even. Its middle 80% of building value sits in band ${z.band}.`;
-  return `This ZIP code is mixed. Its neighborhoods range from band ${z.bandLow} to band ${z.bandHigh}, leaving out the lowest and highest 10% of building value.`;
+  return `This ZIP code is mixed. Counting its own band and its neighborhoods, it ranges from band ${z.bandLow} to band ${z.bandHigh}. That leaves out the lowest and highest 10% of building value.`;
 }
 
 export function ZipPage({ zip }: { zip: string }) {
@@ -48,7 +48,7 @@ export function ZipPage({ zip }: { zip: string }) {
   ] as const;
 
   return (
-    <main id="main" className="page">
+    <div className="page">
       <p className="crumb"><Link href="/">Portfolio check</Link></p>
       <h1>{z.zip}<span className="place">{countyName(z.county)}</span></h1>
       <p className="verdict"><BandTag band={z.band} large /><ActionTag action={z.action} /></p>
@@ -94,6 +94,6 @@ export function ZipPage({ zip }: { zip: string }) {
           </section>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -27,6 +27,6 @@ export function passLabel(pass: string): string {
 }
 
 export const clock = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 
 export const acres = (sqKm: number) => Math.round((sqKm * 247.105) / 10) * 10;
